@@ -90,5 +90,14 @@ For Controller reference, please see "Anatomy of a Controller" at https://humble
             </entity>
         </action>        
 
+        <!-- ############################################################### -->
+        
+        <action name="constant" output="JSON" response="TRUE" blocking="OFF">
+            <description>Tests assignment of constants</description>
+            <entity namespace="paradigm" class="workflow_component_types" id="types" method="load">
+                <parameter name="id" source="GET" constant="true" value="cns" />       
+            </entity>
+        </action>
+        
     </actions>
 </controller>

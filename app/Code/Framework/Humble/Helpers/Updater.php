@@ -283,6 +283,9 @@ class Updater extends Installer
      *
      */
     public function registerWorkflowComponents($namespace=false) {
+        print("I DID IT \n");
+        \CLI::run('--w',['namspace'=>'paradigm','model'=>'workflow']);
+        return;
         $skip = ['MySQL'     => true,
                  'ORM'       => true,
                  'Postgres'  => true,

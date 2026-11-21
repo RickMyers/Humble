@@ -320,6 +320,7 @@
                     <value />
                     <server />
                     <header />
+                    <constant />
                 </values>
             </source>
             <output   required="false" purpose="" default="general" alias="target">
@@ -516,6 +517,7 @@
                     <assign />
                     <request />
                     <json />
+                    <constant />
                 </values>
             </source>
             <value   required="false" purpose="" default="" />
@@ -570,6 +572,16 @@
             <encode   required="false" purpose="" default="" conflicts="decode" />
             <decode   required="false" purpose="" default="" conflicts="encode" />
             <unescape required="false" purpose="" default="" conflicts="escape" />
+            <constant required="false" purpose="" default="" >
+                <values>
+                    <true />
+                    <false />
+                    <yes />
+                    <no />
+                    <y />
+                    <n />  
+                </values>                 
+            </constant>
             <store    required="false" purpose="" default="" />
         </attributes>        
     </parameter>

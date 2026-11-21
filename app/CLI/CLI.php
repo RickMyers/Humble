@@ -143,9 +143,9 @@ class CLI
         $text       = trim(str_replace(["\r","\n","\t"],['','',''],$block)); 
         $ctr        = 25;                                                       //just in case the dish runs away with the spoon... maximum 25 "lines" or iterations
         while ($text && $width && $ctr--) {
-            if (($pos   = strrpos(trim(substr($text,0,$width)),' ')) && (strlen($text) > $width)) {
+            if (($pos        = strrpos(trim(substr($text,0,$width)),' ')) && (strlen($text) > $width)) {
                 $justified[] = "\t".self::expandLine(substr($text,0,$pos),$width);
-                $text = substr($text,$pos+1);
+                $text        = substr($text,$pos+1);
             } else {
                 $justified[] = "\t".$text;
                 $text=false;
@@ -161,9 +161,9 @@ class CLI
      * @param array $details
      */
     public static function describe($command=false,$details=[]) {
-        $usage = $details['usage'][(strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') ? 'windows' : 'linux'];
+        $usage   = $details['usage'][(strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') ? 'windows' : 'linux'];
         $command = str_replace('|',' or ',$command);
-        $p = ['required'=>'','optional'=>''];
+        $p       = ['required'=>'','optional'=>''];
         foreach (['required','optional'] as $section) {
             foreach ($details['parameters'][$section]??[] as $parm => $message) {
                 $p[$section] .= "\t\t".str_replace('|',' or ',$parm).' - '.$message."\n";
@@ -314,7 +314,7 @@ HELP;
      * @return object
      */
     public static function getApplicationXML() {
-        return Environment::applicationXML();
+        return \Environment::applicationXML();
     }
     
     /**
@@ -327,6 +327,29 @@ HELP;
         foreach ($mod as $idx => $val) {
             print("#".$idx."\t = ".$val.";\n");
         }
+    }
+    
+    public static function summary($cmd=null) {
+        $cli                = Humble::model('humble/CLI');
+        $available_commands = array_merge_recursive($cli->aggregateDirectories(dir('CLI')),$cli->aggregateModuleCommands());
+        $summary            = [];
+        foreach ($available_commands as $area => $commands) {
+            foreach ($commands as $cmds => $opts) {
+                $opts['Area'] = $area;
+                foreach (explode('|',$cmds) as $command) {
+                    $summary[$command] = $opts;
+                }
+            }
+        }
+        return ($cmd === null) ? $summary : (isset($summary[$cmd]) ? $summary[$cmd] : []);
+    }
+    
+    public static function run($cmd,$arguments) {
+        $summary = self::summary();
+        print_r($summary);
+        $commands           = [];
+        //print_r($available_commands);
+        die("Done\n");
     }
 }
 

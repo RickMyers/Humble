@@ -62,33 +62,23 @@
                 <api_projects/>
                 <api_tests/>
                 <events polyglot="Y"/>
-                <event_listeners/>
+                <event_types/>
+                <event_workflows/>
                 <event_log/>
                 <export_targets/>
-                <file_triggers polyglot="Y"/>
-                <file_log polyglot="Y"/>
-                <import_sources/>
-                <job_queue polyglot="Y"/>
-                <method_listeners/>
-                <system_events/>
-                <webhooks/>
-                <webhook_workflows/>
-                <webservices/>
-                <webservice_uris/>
-                <workflows/>
-                <workflow_listeners/>
-                <workflow_components/>
-                <workflow_comments/>
-                <designer_forms/>
                 <import_tokens/>
-                <event_types/>
-                <webservice_workflows/>
-            </entities>
+                <import_sources/>
+                <file_log polyglot="Y"/>
+                <job_queue polyglot="Y"/>
+                <workflows/>
+                <workflow_components/>
+                <workflow_component_types/>
+            <workflow_listeners/></entities>
         </unity>
         <events>
-            <testWorkflowEvent1/>
-            <testWorkflowEvent2/>
-            <testWorkflowEvent12/>
+            <cnfTestWorkflowEvent1 comment="a test config.xml event"/>
+            <cnfTestWorkflowEvent2/>
+            <cnfTestWorkflowEvent3 comment="another test config.xml event"/>
         </events>
         <edits>
             <save>Paradigm/web/edits/save.json</save>
