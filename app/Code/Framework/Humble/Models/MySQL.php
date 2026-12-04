@@ -30,7 +30,7 @@ class MySQL extends ORM implements ORMEngine  {
     public function __construct() {
         parent::__construct();
         $this->_environment = \Singleton::getEnvironment();
-        return $this->connect();
+        return \Singleton::dbref() ? \Singleton::dbref() : \Singleton::dbref($this->connect());
     }
     
     /**

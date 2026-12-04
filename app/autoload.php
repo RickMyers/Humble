@@ -17,7 +17,7 @@
         private static $project         = false;
         
         public static function handler($className) {
-               if (!self::$constantsLoaded) {
+            if (!self::$constantsLoaded) {
                 require_once 'Environment.php';
                 require_once 'Code/Framework/Humble/includes/Constants.php';
                 self::$project          = \Environment::project();

@@ -72,7 +72,9 @@ class Log {
         } else {
             $message .= "\n";
         }
-        $message = date('Y-m-d H:i:s').' User_id: '.((isset($_SESSION['uid'])) ? $_SESSION['uid'] : 'N/A').' -------------------------------------------------'."\n\n".$message."\n\n";
+        $heading = date('Y-m-d H:i:s').' User_id: '.((isset($_SESSION['uid'])) ? $_SESSION['uid'] : 'N/A').' -------------------------------------------------'."\n";
+        $heading .= 'URI: '.\Environment::URI()."\n";
+        $message = $heading."\n".$message."\n\n";
         
         $handle     = fopen($file, "r+");
         if (!is_resource($handle)) {
@@ -94,6 +96,11 @@ class Log {
         }
     }
 
+    /**
+     * Do I still need this?  Environment is already caching project...
+     * 
+     * @return type
+     */
     public static function getProject() {
         if (!self::$project) {
             self::$project = \Environment::project();

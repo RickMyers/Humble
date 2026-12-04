@@ -24,6 +24,7 @@ class Environment {
     private static $project     = false;
     private static $socket      = false;
     private static $client      = false;
+    private static $URI         = '';
     private static $contexts    = [];
 
     /**
@@ -78,6 +79,20 @@ class Environment {
             $valid = $event instanceof \Code\Framework\Humble\Event\Event;
         }
         return $valid;
+    }
+    
+    /**
+     * Returns the captured URI from the front controller
+     * 
+     * @param string $uri
+     * @return string
+     */
+    public static function URI($uri=null) {
+        if ($uri === null) {
+            return self::$URI;
+        }
+        self::$URI = $uri;
+        return false;
     }
     
     /**

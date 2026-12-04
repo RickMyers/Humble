@@ -34,7 +34,9 @@ class Singleton
     private static $errors           = [];
     private static $warnings         = [];
     private static $alerts           = [];
+    private static $dbref            = null;
     public  static $joiners          = [];
+    
 
     /**
      *
@@ -55,6 +57,18 @@ class Singleton
      * Put code here to release any allocated resources
      */
     public static function destruct() {
+    }
+    
+    /**
+     * 
+     * @param type $db
+     * @return type
+     */
+    public static function dbref($db=null) {
+        if ($db !== null) {
+            return self::$dbref = $db;
+        }
+        return self::$dbref;
     }
     
     /**
@@ -289,4 +303,5 @@ class Singleton
      */
     public function __clone()        {        }
     public function __wakeup()       {        }
+    
 }

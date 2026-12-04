@@ -24,7 +24,9 @@ class Scanner extends Model
                             'ORM'       => true,
                             'Postgres'  => true,
                             'SQLLite'   => true,
-                            'SQLServer' => true];
+                            'SQLServer' => true
+                        ];
+    
     private $customAnnotations = [
         'workflow'      => true,
         'use'           => true,
@@ -244,5 +246,18 @@ class Scanner extends Model
             }
         }
         return $this;
+    }
+    
+    /**
+     * Scans a controller file 
+     * 
+     * @param string $path
+     */
+    public function controller($path=null) {
+        if ($xml = (is_string($path)) ? (file_exists($path) ? simplexml_load_file($path) : false) : (($path instanceof \SimpleXMLElement) ? $path : false)) {
+            foreach ($xml as $node => $elements) {
+                
+            }
+        }
     }
 }

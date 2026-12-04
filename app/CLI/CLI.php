@@ -62,7 +62,7 @@ class CLI
      * @param array $args
      * @return array
      */
-    protected function namespaces($args=[]) {
+    protected static function namespaces($args=[]) {
         $namespaces = [];
         if (isset($args['namespace'])) {
             if ($args['namespace'] == '*') {
@@ -344,12 +344,6 @@ HELP;
         return ($cmd === null) ? $summary : (isset($summary[$cmd]) ? $summary[$cmd] : []);
     }
     
-    public static function run($cmd,$arguments) {
-        $summary = self::summary();
-        print_r($summary);
-        $commands           = [];
-        //print_r($available_commands);
-        die("Done\n");
-    }
+
 }
 
