@@ -23,3 +23,15 @@ z :
         required:
             namespace|ns: The namespace of the module you wish to generate or an * to generate all workflows in all modules
         optional:
+ev : 
+    title: Controller events
+    description: Scan controller for action events
+    usage:
+        linux:   sudo sh ./humble.sh --ev ns=my_namespace cn=controller_name
+        windows: humble --ev ns=my_namespace cn=controller_name 
+    function : controllerEvents
+    parameters:
+        required:
+            namespace|ns: The namespace of the module you wish to generate or an * to generate all workflows in all modules
+            controller|cn: The controller filename or '*' to scan all controlles
+        optional:

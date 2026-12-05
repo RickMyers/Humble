@@ -20,13 +20,10 @@ class Scanner extends Model
 
     use \Code\Framework\Humble\Traits\EventHandler;
     
-    private $skip       = [ 'MySQL'     => true,
-                            'ORM'       => true,
-                            'Postgres'  => true,
-                            'SQLLite'   => true,
-                            'SQLServer' => true
-                        ];
-    
+    private $report            = false;
+    private $status            = [];
+    private $component         = null;
+    private $event_orm         = false;
     private $customAnnotations = [
         'workflow'      => true,
         'use'           => true,
@@ -41,10 +38,13 @@ class Scanner extends Model
         'cfg'           => true,
         'configuration' => true
     ];	
-    private $report     = false;
-    private $status     = [];
-    private $component  = null;
-    private $comment    = null;
+    private $skip              = [ 
+        'MySQL'         => true,
+        'ORM'           => true,
+        'Postgres'      => true,
+        'SQLLite'       => true,
+        'SQLServer'     => true
+    ];
     
     /**
      * Constructor
@@ -153,6 +153,16 @@ class Scanner extends Model
         return $components;
     }
     
+    /**
+     * Extracts meaningful information from the embedded annotations
+     * 
+     * @param type $reflection_method
+     * @param type $public_method
+     * @param type $namespace
+     * @param type $model
+     * @param type $comments
+     * @return $this
+     */
     protected function processAnnotations($reflection_method=false,$public_method=false,$namespace=false,$model=false,$comments='') {
         if ($reflection_method && $public_method && $namespace && $model) {
             $authorization          = false;
@@ -215,10 +225,14 @@ class Scanner extends Model
         }
         return $this;
     }
+
     /**
      * Will search through a modules PHP components and record any that are
      * listed as being workflow components
      *
+     * @param type $class_name
+     * @param type $namespace
+     * @return $this
      */
     public function registerWorkflowComponents($class_name=false,$namespace=false) {
         if ($namespace = ($namespace) ? $namespace : ($this->getNamespace() ? $this->getNamespace() : false)) { 
@@ -249,14 +263,22 @@ class Scanner extends Model
     }
     
     /**
-     * Scans a controller file 
+     * Scans a controller file for any events and registers them
      * 
      * @param string $path
+     * @param string $namespace
      */
-    public function controller($path=null) {
+    public function controller($path=null,$namespace=false) {
         if ($xml = (is_string($path)) ? (file_exists($path) ? simplexml_load_file($path) : false) : (($path instanceof \SimpleXMLElement) ? $path : false)) {
-            foreach ($xml as $node => $elements) {
-                
+            $orm = $this->event_orm ? $this->event_orm : $this->event_orm = Humble::entity('paradigm/events');
+            $namespace = ($namespace) ? $namespace : ($this->getNamespace() ? $this->getNamespace() : null);
+            foreach ($xml as  $nodes) {
+                foreach ($nodes as $node => $elements) {
+                    $attributes = $elements->attributes();
+                    if (isset($attributes['event']) && $attributes['event']) {
+                        $orm->reset()->setNamespace($namespace)->setEvent($attributes['event'])->setEventTypeId(HUMBLE_ACTION_EVENT)->setComment(isset($attributes['comment']) ? $attributes['comment'] : '')->save();
+                    }
+                }
             }
         }
     }

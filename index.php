@@ -41,7 +41,7 @@ chdir('app');                                                                   
 require_once('Humble.php');                                                     //This is the engine of the whole system
 
 $namespace              = ($_GET['humble_framework_namespace']  ?? false);
-$namespace              = (!$namespace || ($namespace==='default')) ? \Environment::namespace() : $namespace;
+$namespace              = (!$namespace || ($namespace === 'default')) ? \Environment::namespace() : $namespace;
 $controller             = $_GET['humble_framework_controller']  ?? false;
 $action                 = $_GET['humble_framework_action']      ?? false;
 $profile                = false;
@@ -50,7 +50,7 @@ $test_mode              = false;
 if (!($namespace && $controller && $action)) {
     die();
 }
-
+Environment::URI($namespace.'/'.$controller.'/'.$action);
 //###########################################################################
 //Scrubba-dub-dub
 foreach ($_GET as $var => $val) {

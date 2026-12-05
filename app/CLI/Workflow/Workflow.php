@@ -31,7 +31,7 @@ class Workflow extends CLI implements CLIInterface
     }
     
     /**
-     * 
+     * Scan for workflow components in module models
      */
     public static function scan() {
         print('Beginning scan for workflow components'."\n");
@@ -41,6 +41,22 @@ class Workflow extends CLI implements CLIInterface
         }
     }
 
+    /**
+     * Looks for events defined on controller action statements
+     */
+    public static function controllerEvents(){
+        $args    = self::arguments();
+        $cn      = str_replace('.xml','',$args['controller']);
+        $ns      = $args['namespace'];
+        $module  = Humble::module($ns);
+        $scanner = Humble::model('paradigm/scanner');
+        $dir     = 'Code/'.$module['package'].'/'.str_replace('_','/',$module['controllers']);
+        foreach ( (($cn==='*') ? \Humble::helper('humble/directory')->listDirectory($dir,true,'.xml') : (file_exists($dir.'/'.$cn.'.xml') ? [$dir.'/'.$cn.'.xml'] : [])) as $controller) {
+            print('Scanning '.$controller."\n");
+            $scanner->controller($controller,$ns);
+        }
+    }
+    
     /**
      * For when you want to call it from a method instead of the CLI
      * 
