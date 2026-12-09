@@ -31,7 +31,6 @@ define('HUMBLE_PROCESS',2);
 define('HUMBLE_DECISION',3);
 define('HUMBLE_GENERATOR',4);
 define('HUMBLE_RULE',5);
-define('HUMBLE_SENSOR',6);
 define('HUMBLE_PROGRAM',7);
 define('HUMBLE_INPUT',8);
 define('HUMBLE_SERVICE',9);

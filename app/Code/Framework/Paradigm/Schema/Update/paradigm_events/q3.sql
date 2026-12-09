@@ -5,7 +5,6 @@ insert  into `paradigm_workflow_component_types`(`id`,`component`,`modified`) va
 (3,'DECISION','2026-10-31 18:51:09'),
 (4,'GENERATOR','2026-10-31 18:51:15'),
 (5,'RULE','2026-10-31 18:51:19'),
-(6,'SENSOR','2026-10-31 18:51:22'),
 (7,'PROGRAM','2026-10-31 18:51:27'),
 (8,'INPUT','2026-10-31 18:51:28'),
 (9,'SERVICE','2026-10-31 18:51:32'),

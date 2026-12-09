@@ -73,7 +73,8 @@
                 <workflows/>
                 <workflow_components/>
                 <workflow_component_types/>
-            <workflow_listeners/></entities>
+                <workflow_listeners/>
+            </entities>
         </unity>
         <events>
             <cnfTestWorkflowEvent1 comment="a test config.xml event"/>

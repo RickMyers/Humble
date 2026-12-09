@@ -125,7 +125,6 @@ HDR;
             'terminus'  => true,
             'detector'  => true,
             'operation' => true,
-            'sensor'    => true,
             'system'    => true,
             'trigger'   => true,
             'external'  => true,
@@ -259,7 +258,6 @@ HDR;
                 //$this->traverse($this->components[$node['connectors']['S']['begin']['to']['id']]);
                 break;
             case "actor"        :
-            case "sensor"       :
             case "webservice"   :
             case "trigger"      :
             case "system"       :

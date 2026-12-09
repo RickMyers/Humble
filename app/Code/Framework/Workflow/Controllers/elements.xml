@@ -195,15 +195,6 @@
 
         <!-- ################################################################################################# -->
 
-        <action name="sensor" passalong="window_id,namespace">
-            <description>The biometric sensor configuration page</description>
-            <mongo namespace='paradigm' class='elements' id='element'>
-                <parameter name="id" source="post" default="" required="true" />
-            </mongo>
-        </action>
-
-        <!-- ################################################################################################# -->
-
         <action name="decision" passalong="window_id">
             <description>If an element has yet to been configured, this will generate the selection criteria for what this element can be</description>
             <entity namespace='humble' class='modules' assign='modules' method="fetch">
