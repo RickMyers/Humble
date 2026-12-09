@@ -119,8 +119,8 @@ trait Base {
             $mode  = \Environment::application('files.mode') ?? '755';
             if (file_exists($src) && $owner && $mode) {
                 if ($copied = copy($src,$dest)) {
-                    $mode  = chmod($dest,octdec($mode));
-                    $owned = chown($dest,$owner);
+                    $mode  = @chmod($dest,octdec($mode));
+                    $owned = @chown($dest,$owner);
                 }
             }
         }
