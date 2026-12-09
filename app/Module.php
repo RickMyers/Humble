@@ -101,7 +101,22 @@ class Module {
         return self::$useCache = ($useCache===null) ? true : ($useCache === true ? true : false);
     } 
     
-    
+    /**
+     * If the namespace is valid, this routine will return the location of the module represented by that namespace
+     * 
+     * @param string $namespace
+     * @return string
+     */
+    public static function path($namespace=false) {
+        $path = false;
+        if ($namespace) {
+            if (Validator::namespace($namespace)) {
+                $module = Humble::module($namespace);
+                $path = 'Code/'.$module['package'].'/'.$module['module'];
+            }
+        }
+        return $path;
+    }
     /**
      * Loads/Reloads flag cache from file, storing a copy in cache for future loads
      * 

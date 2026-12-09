@@ -1303,6 +1303,19 @@ class Compiler extends Directory
         }
     }
 
+    private function processFile($node) {
+        
+    }
+    private function processIncrement($node) {
+        
+    }
+    private function processDecrement($node) {
+        
+    }
+    private function processExpression($node) {
+        
+    }
+    
     /**
      * Since PHP establishes a lock on a session file, only one process at a time can write to it.  If there are multiple AJAXS requests hitting the server, they will
      * end up blocking one another.  If your action or component doesn't need to write to the session, it is a good idea to release, or "unblock" the session
@@ -1366,6 +1379,8 @@ class Compiler extends Directory
                                         break;
             case    "broker"        :   $this->processBroker($node);
                                         break;
+            case    "file"          :   $this->processFile($node);
+                                        break;
             case    "output"        :   $this->processOutput($node);
                                         break;
             case    "helper"        :   $this->processHelper($node);
@@ -1392,6 +1407,14 @@ class Compiler extends Directory
                                         break;
             case    "assign"        :   $this->processAssign($node);
                                         break;
+            case    "inc"           :
+            case    "increment"     :   $this->processIncrement($node);
+                                        break;
+            case    "dec"           :
+            case    "decrement"     :   $this->processDecrement($node);
+                                        break;
+            case    "math"          :   $this->processExpression($node);
+                                        break;                                    
             case    "header"        :   $this->processHeader($node);
                                         break;
             case    "cache"         :   $this->processCache($node);
@@ -1400,8 +1423,12 @@ class Compiler extends Directory
                                         break;                                    
             case    "project"       :   $this->processProject($node);
                                         break;
+            case    "app"           :
             case    "application"   :   $this->processApplication($node);
-                                        break;         
+                                        break;
+            case    "env"           :
+            case    "environment"   :   $this->processEnvironment($node);
+                                        break;
             case    "access"        :   $this->processAccessControl($node);
                                         break;
             case    "php"           :   $this->processPhp($node);
@@ -1566,6 +1593,55 @@ class Compiler extends Directory
         return $this;
     }
     
+    /**
+     * IF the 'event' flag was set on the action, then create a new trigger event and pass in all of the data this action received
+     * 
+     * @param array $action
+     */    
+    private function processActionEvent($action=false) {
+        if ($action && isset($action['event'])) {
+            //first we register the event
+            //then we trigger it
+            $e = \Humble::entity('paradigm/events');
+            if ($this->_namespace()) {
+                $e->setNamespace($this->_namespace());
+            }
+            $e->setEvent($action['event'])->setEventTypeId(HUMBLE_ACTION_EVENT)->setComment(isset($action['comment']) ? $action['comment'] : '')->save();
+            $id      = $this->helper->_uniqueId();
+            print($this->tabs().'$TRIGGER_'.$id.' = \Event::getTrigger();'."\n");
+            if (isset($action['passalong'])) {
+                $fields = explode(",",$action['passalong']);
+                foreach ($fields as $field) {
+                    $field_opts = [];
+                    $value      = $field;
+                    if (strpos($field,':')) {
+                        $field_opts = explode(':',$field);
+                        $value = $field = $field_opts[0];
+                        for ($i=1; $i<count($field_opts); $i++) {
+                            $o = explode('=',$field_opts[$i]);
+                            if (strtolower($o[0])==='value') {
+                                $value = (isset($o[1])) ? $o[1] : $field;
+                            }
+                        }
+                    }
+                    print($this->tabs().'if (isset($_REQUEST["'.$field.'"])) {'."\n");
+                    print($this->tabs(1).'$TRIGGER_'.$id.'->_arguments("'.$value.'",$_REQUEST["'.$field.'"]);'."\n");
+                    print($this->tabs(-1).'}'."\n");
+                }
+            }
+            foreach ($this->arguments as $source => $arguments) {
+                if (($source !== '$models') && ($source !== "CLASS")) {
+                    foreach ($arguments as $field => $arg) {
+                        print($this->tabs().'if (isset('.$source.'["'.$field.'"])) {'."\n");
+                        print($this->tabs(1).'$TRIGGER_'.$id.'->_arguments("'.$arg.'",'.$source.'["'.$field.'"]);'."\n");
+                        print($this->tabs(-1).'}'."\n");
+                    }
+                }
+            }
+            $line = '$TRIGGER_'.$id.'->emit("'.$action['event'].'")';
+            print($this->tabs().($this->response() ? 'Humble::response('.$line.')' : $line).";\n"); 
+        }
+    }
     private function processActionNode($tag2,$action,$init) {
         $throttle = false; 
         $idempotent = isset($action['idempotent']) ? $action['idempotent'] : false;
@@ -1742,55 +1818,7 @@ class Compiler extends Directory
             print($this->tabs()."}\n");
             print($this->tabs().'$v_'.$id.'->execute();'."\n");         //maybe allow them to pass in the name of the method?  Could be dangerous...
         }
-        /**
-         * IF the 'event' flag was set on the action, then create a new trigger event and pass in all of the data this action received
-         */
-        if (isset($action['event'])) {
-            //first we register the event
-            //then we trigger it
-            $eventType = \Humble::entity('paradigm/event/types')->setEventType('HUMBLE_ACTION_EVENT')->load(true);
-            $e = \Humble::entity('paradigm/events');
-            $e->setEvent($action['event']);
-            $e->setComment($action['comment']);
-            if ($this->_namespace()) {
-                $e->setNamespace($this->_namespace());
-            }
-            $e->setEventTypeId($eventType['id']);
-            $e->save();
-            $id      = $this->helper->_uniqueId();
-            print($this->tabs().'$TRIGGER_'.$id.' = \Event::getTrigger();'."\n");
-            if (isset($action['passalong'])) {
-                $fields = explode(",",$action['passalong']);
-                foreach ($fields as $field) {
-                    $field_opts = [];
-                    $value      = $field;
-                    if (strpos($field,':')) {
-                        $field_opts = explode(':',$field);
-                        $value = $field = $field_opts[0];
-                        for ($i=1; $i<count($field_opts); $i++) {
-                            $o = explode('=',$field_opts[$i]);
-                            if (strtolower($o[0])==='value') {
-                                $value = (isset($o[1])) ? $o[1] : $field;
-                            }
-                        }
-                    }
-                    print($this->tabs().'if (isset($_REQUEST["'.$field.'"])) {'."\n");
-                    print($this->tabs(1).'$TRIGGER_'.$id.'->_arguments("'.$value.'",$_REQUEST["'.$field.'"]);'."\n");
-                    print($this->tabs(-1).'}'."\n");
-                }
-            }
-            foreach ($this->arguments as $source => $arguments) {
-                if (($source !== '$models') && ($source !== "CLASS")) {
-                    foreach ($arguments as $field => $arg) {
-                        print($this->tabs().'if (isset('.$source.'["'.$field.'"])) {'."\n");
-                        print($this->tabs(1).'$TRIGGER_'.$id.'->_arguments("'.$arg.'",'.$source.'["'.$field.'"]);'."\n");
-                        print($this->tabs(-1).'}'."\n");
-                    }
-                }
-            }
-            $line = '$TRIGGER_'.$id.'->emit("'.$action['event'].'")';
-            print($this->tabs().($this->response() ? 'Humble::response('.$line.')' : $line).";\n"); 
-        }
+        $this->processActionEvent($action);
         $this->processFinalizedIdempotent($idempotent);
         //-----------------------------------------------------------------------
         if ($throttle) {

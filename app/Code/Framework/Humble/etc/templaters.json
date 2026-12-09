@@ -1,0 +1,78 @@
+[
+    {
+	"templater": "Smarty",
+	"extension": "tpl",
+	"description": ""
+    },
+    {
+	"templater": "Twig",
+	"extension": "twig",
+	"description": ""
+    },
+    {
+	"templater": "Blade",
+	"extension": "blade",
+	"description": ""
+    },
+    {
+	"templater": "Rain3",
+	"extension": "rain",
+	"description": ""
+    },
+    {
+	"templater": "TBS",
+	"extension": "tbs",
+	"description": "Tiny But Strong"
+    },
+    {
+	"templater": "PHP",
+	"extension": "php",
+	"description": ""
+    },
+    {
+	"templater": "PHPTal",
+	"extension": "phptal",
+	"description": ""
+    },
+    {
+	"templater": "DWOO",
+	"extension": "tpl",
+	"description": "DWOO (Deprectated)"
+    },
+    {
+	"templater": "Mustache",
+	"extension": "mustache",
+	"description": ""
+    },
+    {
+	"templater": "Latte",
+	"extension": "latte",
+	"description": ""
+    },
+    {
+	"templater": "Savant",
+	"extension": "savant",
+	"description": ""
+    },
+    {
+	"templater": "Volt",
+	"extension": "phtml",
+	"description": ""
+    },
+    {
+	"templater": "Slim",
+	"extension": "php",
+	"description": ""
+    },
+    {
+	"templater": "Plates",
+	"extension": "tpl",
+	"description": ""
+    },
+    {
+	"templater": "Pug",
+	"extension": "pug",
+	"description": ""
+    }
+    
+]

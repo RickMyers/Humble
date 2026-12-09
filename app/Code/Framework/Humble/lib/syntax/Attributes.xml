@@ -283,6 +283,27 @@
             <resource   required="false"  purpose="" default="" requires="namespace" />
         </attributes>        
     </php>
+    <increment taxonomy="calculation" >
+        <attributes>
+            <assign  required="true"   purpose="" default="" />
+            <var     required="false"  purpose="" default="" />
+            <value   required="false"  purpose="" default="" />
+            <by      required="false"  purpose="" default="" />
+        </attributes>
+    </increment>
+    <decrement taxonomy="calculation" >
+        <attributes>
+            <assign  required="true"   purpose="" default="" />
+            <var     required="false"  purpose="" default="" />
+            <value   required="false"  purpose="" default="" />
+            <by      required="false"  purpose="" default="" />
+        </attributes>
+    </decrement>
+    <math taxonomy="calculation">    
+        <attributes>
+            <assign   required="true"   purpose="" default="" />
+            <equation required="true"  purpose="" default="" />
+        </attributes>    </math>
     <helper taxonomy="allocation">
         <attributes>
             <id         required="false"  purpose="" default="Generated ID" />
@@ -379,7 +400,7 @@
     <redirect taxonomy="response">
         <attributes>
             <post       required="post"   purpose="" default="" />
-            <var        required="false"   purpose="" default="" />
+            <var        required="false"  purpose="" default="" />
             <href       required="true"   purpose="" default="" />
         </attributes>
     </redirect>
@@ -409,6 +430,30 @@
             </cast>                           
         </attributes>
     </application>
+    <file taxonomy="allocation">
+        <attributes>
+            <assign    required="true"   purpose="" default="" />
+            <source    required="true"   purpose="" default="" />
+            <namespace required="false"   purpose="" default="" />
+            <type      required="true"   purpose="" default="" >
+                <values>
+                    <csv />
+                    <text />
+                    <pdf />
+                    <json />
+                    <yaml />
+                    <yml />
+                </values>
+            </type>
+            
+        </attributes>
+    </file>
+    <environment>
+        <attributes>
+            <assign       required="true"   purpose="" default="" />
+            <method       required="true"   purpose="" default="" />
+        </attributes>
+    </environment>
     <project taxonomy="metadata">
         <attributes>
             <assign    required="true"   purpose="" default="" />

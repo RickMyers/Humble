@@ -583,6 +583,16 @@ class Environment {
     }
     
     /**
+     * Returns our list of supported template engines
+     * 
+     * @param string $whichone
+     * @return array
+     */
+    public static function templaters($whichone=false) {
+        return  json_decode($source = 'Code/Framework/Humble/etc/templaters.json',true);
+    }
+    
+    /**
      * We are using Rain 3 for internal "in-line" templating
      *
      * @return \Rain\Tpl

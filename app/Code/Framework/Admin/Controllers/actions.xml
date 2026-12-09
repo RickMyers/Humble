@@ -116,7 +116,7 @@ For Controller reference, please see "Anatomy of a Controller" at https://humble
                 <parameter name="user_id" value="admin_id" source="session" required="true" />
             </model>
             <entity namespace='humble' class='modules'      id='modules' orderby='package=ASC,namespace=ASC' />
-            <entity namespace='humble' class='templaters'   id='templaters' orderby='description=ASC' />
+            <file namespace='humble' source='/etc/templaters.json'  id='templaters'  />
         </action>
 
         <!-- ############################################################### -->
