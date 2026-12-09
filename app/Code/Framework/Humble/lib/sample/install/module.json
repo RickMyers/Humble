@@ -69,8 +69,8 @@
             "destination": "Code/&&PACKAGE&&/&&MODULE&&/etc/config.xml"
         },                        
         {
-            "source": "/lib/sample/module/RPC/mapping.yaml",
-            "destination": "Code/&&PACKAGE&&/&&MODULE&&/RPC/mapping.yaml"
+            "source": "/lib/sample/module/RPC/endpoints.yaml",
+            "destination": "Code/&&PACKAGE&&/&&MODULE&&/RPC/endpoints.yaml"
         },
         {
             "source": "/lib/sample/module/web/css/template.css",

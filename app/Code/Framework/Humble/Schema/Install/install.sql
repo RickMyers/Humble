@@ -246,17 +246,6 @@ CREATE TABLE `humble_system_variables` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-/*Table structure for table `humble_templaters` */
-
-CREATE TABLE `humble_templaters` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `templater` char(64) DEFAULT NULL,
-  `extension` char(16) DEFAULT NULL,
-  `description` char(64) DEFAULT NULL,
-  `modified` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
-
 /*Table structure for table `humble_user_identification` */
 
 CREATE TABLE `humble_user_identification` (

@@ -835,15 +835,15 @@ class Model implements HumbleComponent
             if (!\Singleton::mappings()) {
                 if (\Environment::isProduction()) {
                     if (!$default_mappings = Humble::cache('yaml-humble')) {
-                        Humble::cache('yaml-humble',$default_mappings = yaml_parse(file_get_contents('Code/Framework/Humble/RPC/mapping.yaml')));
+                        Humble::cache('yaml-humble',$default_mappings = yaml_parse(file_get_contents('Code/Framework/Humble/RPC/endpoints.yaml')));
                     }
                 } else {
-                    \Singleton::mappings(yaml_parse(file_get_contents('Code/Framework/Humble/RPC/mapping.yaml'))); //default mappings
+                    \Singleton::mappings(yaml_parse(file_get_contents('Code/Framework/Humble/RPC/endpoints.yaml'))); //default mappings
                 }
             }
             if (($ns = strtolower($this->_namespace())) !== 'humble') {
                 if ($me = Humble::module($this->_namespace())) {
-                    $mappingFile = 'Code/'.$me['package'].'/'.str_replace('_','/',$me['rpc_mapping']).'/mapping.yaml';
+                    $mappingFile = 'Code/'.$me['package'].'/'.str_replace('_','/',$me['rpc_mapping']).'/endpoints.yaml';
                     if (file_exists($mappingFile)) {
                         //In one line, if we have a mapping file cached, we use it, otherwise load it from file
                         //And then if we do have an active map, merge it with the global mapping array
