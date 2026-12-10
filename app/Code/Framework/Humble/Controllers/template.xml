@@ -10,7 +10,7 @@ For Controller reference, please see "Anatomy of a Controller" at https://www.hu
         
         <action name="fetch" response="true" blocking="false">
             <description>Fetches a template in real time</description>
-            <helper class="template" method="fetchTemplate">
+            <helper class="template" namespace="humble" method="fetchTemplate">
                 <parameter name="namespace" source="request" required="true" />
                 <parameter name="identifier" source="request" required="true" />
             </helper>            
