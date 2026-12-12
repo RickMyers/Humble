@@ -50,8 +50,6 @@ RUN apt install -y php8.4-dev
 RUN apt install -y nala
 RUN apt install -y mkcert
 RUN apt install -y xdg-utils
-#RUN pecl install xdebug
-#RUN mkcert -install
 RUN apt install -y w3m
 RUN apt install -y dos2unix
 ################################################################################
@@ -80,11 +78,7 @@ RUN apt upgrade -y
 COPY delay_launch.php /var/www/delay_launch.php
 COPY php.ini /etc/php/8.4/fpm/php.ini
 COPY start.sh /var/www/start.sh
-#COPY humble /var/www/html/humble
 RUN chmod +x /var/www/start.sh
 RUN dos2unix /var/www/start.sh
-#RUN chmod +x /var/www/html/humble
-#RUN dos2unix /var/www/html/humble
-#CMD ["apache2ctl", "-D", "FOREGROUND"]
 CMD ["/bin/bash", "/var/www/start.sh"]
 

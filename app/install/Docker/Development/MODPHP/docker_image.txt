@@ -49,8 +49,6 @@ RUN apt install -y php8.4-dev
 RUN apt install -y nala
 RUN apt install -y mkcert
 RUN apt install -y xdg-utils
-#RUN pecl install xdebug
-#RUN mkcert -install
 RUN apt install -y w3m
 RUN apt install -y dos2unix
 ################################################################################
@@ -71,15 +69,12 @@ RUN mkdir /var/www/logs && chmod -R 0777 /var/www/logs
 RUN mkdir /var/www/logs/&&NAMESPACE&& && chmod -R 0777 /var/www/logs/&&NAMESPACE&&
 RUN mkdir /var/www/Settings
 RUN mkdir /var/www/Settings/&&NAMESPACE&& && chmod -R 0777 /var/www/Settings/&&NAMESPACE&&
-RUN a2enmod rewrite && a2enmod ssl && a2enmod include && a2enmod headers
+RUN a2enmod rewrite && a2enmod ssl && a2enmod include && a2enmod proxy_fcgi && a2enmod proxy && a2enmod headers
 COPY vhost.conf /etc/apache2/sites-enabled/&&NAME&&.conf
 COPY ports.conf /etc/apache2/ports.conf
 RUN apt update
 RUN apt upgrade -y
 COPY delay_launch.php /var/www/delay_launch.php
 COPY php.ini /etc/php/8.4/php.ini
-#COPY humble /var/www/html/humble
-#RUN chmod +x /var/www/html/humble
-#RUN dos2unix /var/www/html/humble
 CMD ["apache2ctl", "-D", "FOREGROUND"]
 
