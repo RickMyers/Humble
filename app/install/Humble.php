@@ -313,7 +313,7 @@ FACTORY;
     }
 
     if (!isset($project->serial_number) || !($project->serial_number)) {
-        die('Please run humble --register to get your serial number before tyring to run this again');
+        die("Please run humble --register or --reregister (depending on circumstance) to get your serial number before tyring to run this again\n");
     }
     file_put_contents('Humble.project',json_encode($project,JSON_PRETTY_PRINT));    
     print("\n\nInstalling Humble distro version ".$remote->version." from ".$project->framework_url."\n\n");
