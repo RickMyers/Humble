@@ -103,12 +103,19 @@
             if (loginMessage[1]) {
                 $E('login-error').innerHTML = unescape(loginMessage[1]);
             }
+            let tabs = new EasyTab('page-nav',125);
+            tabs.add('Login',false,'login-area');
+            tabs.add('Install Log',false,'install-log');
+            tabs.tabClick(0);            
         }
     </script>
 
 </head>
 
-<body>
+<body style="margin: 0px; padding: 0px">
+    <div id="page-nav">
+    </div>
+    <div id="login-area">    
     <table style='width: 100%; height: 100%'>
         <tr>
             <td align='center' valign='middle'>
@@ -147,6 +154,10 @@
             </td>
         </tr>
     </table>
-</body>
+    </div>
+    <div id="install-log"> 
+        <iframe src="/install.log" style="width: 100%; height: 100%"> </iframe>
+    </div>    
+    </body>
 
 </html>
