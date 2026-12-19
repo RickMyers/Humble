@@ -1,3 +1,9 @@
+################################################################################
+#
+# THIS HTACCESS IS ONLY USED IF THE USER INSTALLED ON THEIR OWN AND DID NOT USE
+#  ANY OF THE INSTALL TOOLS.  OTHERWISE IT WILL BE IGNORED. DONT GET DISTRACTED
+#
+################################################################################
 Order allow,deny
 DirectoryIndex index.html
 Allow from all

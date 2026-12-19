@@ -223,9 +223,7 @@ SQL;
             values
                 ('{$title}','{$this->namespace}','{$moduleName}','{$package}','{$installed}','{$configuration}','{$controller}','{$this->version}','{$description}','{$use}','{$s_install}','{$s_update}','{$s_layout}','{$resourcesJs}','{$resourcesSql}','.{$resourcesTpl}.' ,'{$models}','{$prefix}','{$this->mongodb}','{$entities}','{$controllerCache}','{$views}','{$viewsCache}','{$helpers}','{$RPC}','{$images}','{$imagesCache}','{$enabled}','{$required}','{$weight}')
 SQL;
-        if (!$this->_db->query($query)) {
-            print('Errored on'."\n\n".$query."\n\n");
-        };
+        $this->_db->query($query);
         return $this;
     }
 

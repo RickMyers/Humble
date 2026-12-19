@@ -21,47 +21,9 @@ IMPORTANT:
 
  -------------------------------------------------------------------------------*/
 
-function postUpdate($stage='Preparing',$step='Initializeing',$percent=0) {
-    $percent = ($percent > 100) ? 100 : $percent;
-    file_put_contents('../install_status.json','{ "stage": "'.$stage.'",  "step": "'.$step.'", "percent": '.$percent.' }');        
-}
-//------------------------------------------------------------------------------
-//
+
 function createMainModule($project) {
-    print('Creating Main Module'."\n");
-    $landing_page   = \Environment::getProject('landing_page');
-    $location       = str_replace(["\r","\n","\m"],['','',''],((strncasecmp(PHP_OS, 'WIN', 3) === 0)) ? `where php.exe` : `which php`);
-    $cmd            = $location.' CLI.php --b namespace='.$project->namespace.' package='.$project->package.' module='.$project->module. ' email='.$project->author.' main_module=true';
-    print("\nExecuting: ".$cmd."\n\n");
-    $output     = []; $rc = -99;
-    exec($cmd,$output,$rc);
-    print("Return Code: ".$rc."\nOuput Follows\n");
-    foreach ($output as $result) {
-        print($result."\n");
-    }
-    if (!$remote     = json_decode(file_get_contents($project->framework_url.'/distro/version'))) {
-        die('Could not get current version number of the framework, check connectivity issues'."\n");
-    }    
-    $srch = ['{$name}','{$version}','{$serial_number}','{$enabled}','{$polling}','{$interval}','{$installer}','{$quiescing}','{$SSO}','{$authorized}','{$idp}','{$caching}','{$support_name}','{$support_email}'];
-    $repl = [$project->project_name,$remote->version,$project->serial_number,'1','0','15','1','0','0','0','','1',$project->name,$project->author];
-    @mkdir('Code/'.$project->package.'/'.$project->module.'/etc/',0775,true);
-    file_put_contents('Code/'.$project->package.'/'.$project->module.'/etc/application.xml',str_replace($srch,$repl,file_get_contents('Code/Framework/Humble/lib/sample/install/etc/application.xml')));   
-    $cmd            = $location.' CLI.php --i ns='.$project->namespace.' etc=Code/'.$project->package.'/'.$project->module.'/etc/config.xml';
-   // file_put_contents('cmd1.txt',$cmd);
-    exec($cmd,$output,$rc);
-    print("\nExecuting: ".$cmd."\n\n");
-    print("Return Code: ".$rc."\nOuput Follows\n");
-    foreach ($output as $result) {
-        print($result."\n");
-    }  
-    $cmd            = $location.' CLI.php --e ns='.$project->namespace;
-    print("\nExecuting: ".$cmd."\n\n");
-  //  file_put_contents('cmd2.txt',$cmd);
-    exec($cmd,$output,$rc);
-    print("Return Code: ".$rc."\nOuput Follows\n");
-    foreach ($output as $result) {
-        print($result."\n");
-    }      
+ 
 }
 //==============================================================================
 
@@ -254,6 +216,9 @@ CONFIG;
                             $('#install-status-stage').html(progress.stage);
                             $('#install-status-step').html(progress.step);
                             $('#install-status-bar').css('width',progress.percent+'%');
+                            if (progress.log) {
+                                $('#install-log-area').html(JSON.stringify(progress.log));
+                            }
                             if (progress.percent < 100) {
                                 window.setTimeout(Installer.update,750);
                             }
@@ -347,7 +312,9 @@ switch ($method) {
                                 <div id="install-status-step" style="position: absolute; top: 6px; left: 4px; color: blue; font-family: sans-serif;">
                                     &nbsp;
                                 </div>
-
+                                <div id="install-log-area" style="width: 100%; height: 140px; font-family: monospace">
+                                    
+                                </div>
                             </div>
                         </div>
                         <div id="installer-tabs" class='installer-form-tabs' style="height: auto; padding: 0px 30px; border: 1px solid #aaf; border-bottom: 0px;"></div>
@@ -368,10 +335,10 @@ switch ($method) {
                                     <input type='text' class='installer-form-field' id='username' name='username' value="<?=$info['User']['ID']?>" />
                                     <div class='installer-field-description'>User Login Id</div>
 
-                                    <input type='password' class='installer-form-field' id='pwd' name='pwd' />
+                                    <input type='password' class='installer-form-field' id='pwd' name='pwd' value="jacob001" />
                                     <div class='installer-field-description'>Password</div>
 
-                                    <input type='password' class='installer-form-field' id='confirm' name='confirm' />
+                                    <input type='password' class='installer-form-field' id='confirm' name='confirm'  value="jacob001"/>
                                     <div class='installer-field-description'>Confirm Password</div>
 
                                     <input type='text' class='installer-form-field' id='firstname' name='firstname'  value="<?=$info['User']['First']?>" />
@@ -384,8 +351,6 @@ switch ($method) {
 
                                 <fieldset style="display: inline-block; width: 340px; margin: 0px" id="div_2"><legend>Database Information</legend>
                                     <!--input type='text' placeholder="127.0.0.1:3306" class='installer-form-field' id='dbhost' name='dbhost'  value="<?=$info['DB']['Host']?>" /-->
-                                    
-                                    
                                     <select name="dbhost" id="dbhost" class="installer-form-field">
                                         <option value=""> </option>
                                         <option value="<?=$info['DB']['Host']?>"> MySQL [127.0.0.1:3306]</option>
@@ -519,66 +484,89 @@ switch ($method) {
         <?php
         break;
     case "INSTALL"      :
-        ob_start();
-        $project = json_decode(file_get_contents('Humble.project'));
-        $purpose = ($project->namespace == 'humble') ? 'Contribute' : 'Development';
-        $step   = 0;
-        $email  = isset($_POST['email'])            ? $_POST['email']           : $project->author;
-        $host   = isset($_POST['dbhost'])           ? $_POST['dbhost']          : false;
-        $uid    = isset($_POST['userid'])           ? $_POST['userid']          : false;
-        $pwd    = isset($_POST['password'])         ? $_POST['password']        : false;
-        $upwd   = isset($_POST['pwd'])              ? $_POST['pwd']             : false;
-        $mongo  = isset($_POST['mongo'])            ? $_POST['mongo']           : false;
-        $mongou = isset($_POST['mongo_userid'])     ? $_POST['mongo_userid']    : false;
-        $mongop = isset($_POST['mongo_password'])   ? $_POST['mongo_password']  : false;
-        $serial = isset($_POST['serial_number'])    ? $_POST['serial_number']   : false;
-        $db     = isset($_POST['db'])               ? $_POST['db']              : false;
-        $cache  = isset($_POST['cache'])            ? $_POST['cache']           : false;
-        $redis  = strpos($cache,'6379');
-        $fname  = isset($_POST['firstname'])        ? $_POST['firstname']       : '';
-        $lname  = isset($_POST['lastname'])         ? $_POST['lastname']        : '';
-        $use    = isset($_POST['templater'])        ? $_POST['templater']       : 'Smarty';
-        $app    = isset($_POST['app_name'])         ? $_POST['app_name']        : 'app';
-        $srch   = array('&&USERID&&','&&PASSWORD&&','&&DATABASE&&','&&HOST&&','&&MONGO&&','&&CACHE&&','&&MONGOUSER&&','&&MONGOPWD&&');
-        $repl   = array($uid,$pwd,$db,$host,$mongo,$cache,$mongou,$mongop);
-
-        $registration_data = [
-            'serial_number' => $serial,
-            'first_name'    => $fname,
-            'last_name'     => $lname,
-            'email'         => $email,
-            'project'       => $project->project_name,
-            'project_url'   => $project->project_url,
-            'factory_name'  => $project->factory_name
+        if (!$project = json_decode(file_get_contents('Humble.project'))) {
+            die("Project file either not found or corrupted, please correct and try again\n");
+        };        
+        $steps = [
+            [
+                'method'        => 'prep',
+                'step'          => 'Initialization',
+                'description'   => 'Installation Preparation',
+                'error'         => 'Error writing to Settings file'
+            ],
+            [
+                'method'        => 'registerApplication',
+                'step'          => 'Registration',
+                'description'   => 'Register Installation',
+                'error'         => 'Error while trying to register application'
+            ],
+            [
+                'method'        => 'install',
+                'step'          => 'Installation',
+                'description'   => 'Framework Module Install',
+                'error'         => 'Error while installing a core module'
+            ],
+            [
+                'method'        => 'update',
+                'step'          => 'Installation',
+                'description'   => 'Framework Module Update',
+                'error'         => 'Error while updating a core module'
+            ],
+            [
+                'method'        => 'create',
+                'step'          => 'Module Creation',
+                'description'   => 'Application Module Create',
+                'error'         => 'Error while creating application main module'
+            ],
+            [
+                'method'        => 'registerUser',
+                'step'          => 'Users',
+                'description'   => 'Register Initial User',
+                'error'         => 'Error while registering first user'
+            ],            
+            [
+                'method'        => 'registerAdministrator',
+                'step'          => 'Users',
+                'description'   => 'Register Administrator',
+                'error'         => 'Error while registering application administrator'
+            ],            
+            [
+                'method'        => 'tailor',
+                'step'          => 'Tailoring',
+                'description'   => 'Customizing Application',
+                'error'         => 'Error while customizing application'
+            ],            
+            [
+                'method'        => 'finish',
+                'step'          => 'Finalizing',
+                'description'   => 'Finish Installation',
+                'error'         => 'Error while finishing the installation'
+            ]
         ];
-
-        $context  = stream_context_create(['http'=>['method'=>'POST','header'=>'Content-type: application/json' ,'content'=>json_encode($registration_data)]]);
-        $response = file_get_contents($project->framework_url.'/account/registration/activation',false,$context);    
-        
-        @mkdir('../Settings/'.$project->namespace,0775,true);
-        @mkdir('images',0775,true);
-        file_put_contents("../Settings/".$project->namespace."/Settings.php",str_replace($srch,$repl,file_get_contents('app/Code/Framework/Humble/lib/sample/install/Settings.php')));
-        chdir('app');
-        postUpdate('Preparing','Initializing',0);
-        require_once('Humble.php');
-        $util            = \Environment::getInstaller();
-        $modules         = \Environment::getRequiredModuleConfigurations();
-        $percent         = 100/((count($modules)+1)*2);                         //2 steps per module, plus we will be creating a new module in this process
-        postUpdate('Starting','Building Application Module',(++$step*$percent));
         print('<pre style="text-align: left">');
-        foreach ($modules as $idx => $etc) {
-            postUpdate('Installing','Installing '.$etc,(++$step*$percent));
-            print('###########################################'."\n");
-            print('Installing '.$etc."\n");
-            print('###########################################'."\n\n");
-            $util->install($etc);
+        ob_start();
+        chdir('app');
+        require_once('Humble.php');
+        require 'Code/Framework/Humble/includes/Installer.php';
+        $driver = new Installer($project);
+ 
+        $step_ctr = 0; $continue = true;
+        while (($step_ctr < count($steps)) && $continue) {
+            $step   = $steps[$step_ctr++];                                        //note where the increment operator is...
+            $method = $step['method'];
+            $driver->postUpdate($step['step'],$step['description']);
+            if (!$continue = $continue && $driver->$method()) {
+                print("Error: ".$step['error']."\n");
+                $driver->cleanup();
+                die("\n\nInstallation Aborted\n\n");
+            }
         }
-        //======================================================================
+        die("Done!\n");
 
-        if ($purpose!=='Contribute') {
-            postUpdate('Building','Activating Application Module',(++$step*$percent));
-            createMainModule($project);
-        }
+
+        
+
+
         
         //======================================================================
         $custom = 'Code/'.$project->package.'/'.$project->module.'/etc/Constants.php'; 
@@ -591,22 +579,13 @@ switch ($method) {
             file_put_contents($custom,implode("\n",$lines));
         }
         
-        $admin_id        = \Humble::entity('admin/users')->newUser($_POST['username'],MD5($upwd),$fname,$lname,$email);
-        $install_manager = \Humble::model('humble/manager');        
-        $install_manager->tailorSystem($project);                               //We are going to have to copy a model and a controller into the new module to handle logging in        
-        $install_manager->setAdminId($admin_id)->setDescription('Homepage Controller')->setActionDescription('The Home Page')->createLandingPage($project);
+        
+        
         
         //
         // ###NOW RUN UPDATE ON EACH MODULE!!!!#######
         //
-        $util = \Environment::getUpdater();
-        foreach ($modules as $idx => $etc) {
-            postUpdate('Updating','Updating '.$etc,(++$step*$percent));
-            print('###########################################'."\n");
-            print('Updating '.$etc."\n");
-            print('###########################################'."\n\n");
-            $util->update($etc);
-        }
+
         $util->update('Code/'.$project->package.'/'.$project->module.'/etc/config.xml');
         postUpdate('Finalizing','Registering Administrator',(++$step*$percent));
         $user_id = false;
@@ -618,8 +597,8 @@ switch ($method) {
             $user_id = \Humble::entity('default/users')->newUser($_POST['username'],MD5($upwd),$fname,$lname,$email);        
         }
         
-        $results      = ob_get_flush();
         if (!$user_id ||  !$admin_id) {
+            $results = ob_get_flush();
             file_put_contents('install_failed.txt',$results);
             print('<pre>'.$results."\n\n\n".'</pre>');
             die('Install did not complete, no user was created'."\n");
@@ -646,20 +625,19 @@ switch ($method) {
             file_put_contents('../.htaccess',str_replace($srch,$repl,file_get_contents('../.htaccess')));
         }
         print("done with creating drivers\n\n");
-        $log = ob_get_flush();
         //if error, then print log
         //print('<html><body><textarea style="width: 100%; height: 100%">'.$log.'</textarea></body></html>');
-        postUpdate('Complete','Finished',100);
-        file_put_contents('../install.log',$log);
-        @unlink('../install_status.json');
+
         //now create the admin app
         $cmd = 'php CLI.php --admin-apps ns='.$project->namespace.' nm='.$app;
         postUpdate('Creating Admin App');
         exec($cmd,$results,$rc);
         print('Admin App Results: '.$rc."\n");
-        
-        print_r($results);
         print("\n".'Done with installation'."\n");
+        postUpdate('Complete','Finished',100);
+        $log = ob_get_flush();
+        file_put_contents('../install.log',$log);
+        @unlink('../install_status.json');        
         ?>
         <script>
             window.location.href = '/index.html?message=Installation Completed, Please Login...';
