@@ -168,14 +168,14 @@ class Compiler extends Directory
                 case 'NOW'       :
                 case 'DATETIME'  :
                 case 'TIMESTAMP' :
-                    $default = 'date(\Environment::getTimestampFormat())';
+                    $default = 'date(\Environment::timestampFormat())';
                     break;
                 case 'TIME' :
-                    $default = 'date(\Environment::getTimeFormat())';
+                    $default = 'date(\Environment::timeFormat())';
                     break;
                 case 'DATESTAMP':
                 case 'DATE' :
-                    $default = '.date(\Environment::getDateFormat()).';
+                    $default = '.date(\Environment::dateFormat()).';
                     break;
                 case 'CURRENTYEAR':
                     $default = 'date("Y")';

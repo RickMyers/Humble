@@ -5,7 +5,7 @@
  */
 if ($_SESSION['admin_id'] ?? false) {
     $packages   = \Humble::packages();
-    $utility    = \Environment::getUpdater();
+    $utility    = \Environment::updater();
     if ($namespace  = $module->getNamespace()) {
         $module = \Humble::module($namespace,true);
         if ($module['configuration']) {

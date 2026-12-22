@@ -5,7 +5,7 @@
  */
 if ($_SESSION['admin_id'] ?? false) {
     $packages   = \Humble::packages();
-    $utility    = \Environment::getInstaller();
+    $utility    = \Environment::installer();
     if ($util->getPackage()  && $util->getRoot() && $util->getNamespace()) {
         $etc = 'Code/'.$util->getPackage().'/'.$util->getRoot().'/etc/config.xml';
         print("Processing: (".$util->getNamespace().")".$etc."\n");

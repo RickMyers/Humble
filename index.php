@@ -227,7 +227,7 @@ if (!$request_handled) {
         try {
             \Log::console('Recompiling: '.$source.' into '.$include);
             $identifier = $namespace.'/'.$controller;
-            $compiler   = \Environment::getCompiler();
+            $compiler   = \Environment::compiler();
             $compiler->setController($controller);
             if (\Environment::isRunning(false,'main.js')) {
                 \Humble::push('adminLive',['source'=>'Front Controller', 'action'=>'Compilation', 'controller' => $identifier]);

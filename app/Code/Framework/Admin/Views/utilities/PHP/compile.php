@@ -8,7 +8,7 @@ if ($_SESSION['admin_id'] ?? false) {
         $module     = \Humble::module($util->getNamespace());
         $controller = $module['controllers'];
         $files      = $util->listDirectory('Code/'.$module['package'].'/'.str_replace('_','/',$module['controllers']),true);
-        $compiler   = \Environment::getCompiler();
+        $compiler   = \Environment::compiler();
         foreach ($files as $file) {
             if (file_exists($file) && (strpos($file,'.xml')!==false)) {
                 print("Compiling: ".$file."\n");

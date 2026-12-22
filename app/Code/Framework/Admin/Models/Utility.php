@@ -49,7 +49,7 @@ class Utility extends Model
         $module     = Humble::module($this->getModule());
         $sourcedir  = 'Code'.DIRECTORY_SEPARATOR.$this->getPackage().''.DIRECTORY_SEPARATOR.str_replace('_','/',$module['controllers']);
         $dir        = dir($sourcedir);
-        $compiler   = Environment::getCompiler();
+        $compiler   = Environment::compiler();
         while (($entry = $dir->read()) !== false) {
             if (($entry == '.') || ($entry == '..') || (is_dir($sourcedir.''.DIRECTORY_SEPARATOR.$entry))) {
                 continue;
@@ -71,7 +71,7 @@ class Utility extends Model
      */
     public function install()
     {
-        $installer  = Environment::getInstaller();
+        $installer  = Environment::installer();
         $package    = $this->getPackage();
         $module     = $this->getXml();
         $etc        = 'Code'.DIRECTORY_SEPARATOR.$package.''.DIRECTORY_SEPARATOR.str_replace("_","/",$module).'/config.xml';
@@ -87,7 +87,7 @@ class Utility extends Model
      */
     public function uninstall()    {
         $status     = false;
-        $installer  = Environment::getInstaller();
+        $installer  = Environment::installer();
         $package    = $this->getPackage();
         $ns         = $this->getNamespace();
         $module     = Humble::module($this->getNamespace(),true);

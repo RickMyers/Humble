@@ -33,7 +33,7 @@
 
     chdir('app');
     require_once('Humble.php');
-    $status = Environment::getApplication('api',true);
+    $status = Environment::application('api',true);
     if (!isset($status['enabled']) || !(int)$status['enabled']) {
         errorOff('API is disabled');
     }

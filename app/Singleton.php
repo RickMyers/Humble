@@ -72,7 +72,9 @@ class Singleton
     }
     
     /**
-     *
+     * Returns the specific DB engine we are using
+     * 
+     * @return object
      */
     public static function getDBEngine()  {
         if (!(isset(self::$DBEngine) || self::$DBEngine)) {
@@ -139,6 +141,7 @@ class Singleton
      */
     public static function getInstaller()
     {
+        
         if (!isset(self::$installer)) {
             self::$installer = new \Code\Framework\Humble\Helpers\Installer();
         }
@@ -161,7 +164,7 @@ class Singleton
      */
     public static function getUpdater() {
         if (!isset(self::$updater)) {
-            self::$updater = new \Code\Framework\Humble\Helpers\Updater();
+            self::$updater = new Code\Framework\Humble\Helpers\Updater();
         }
         return self::$updater;
     }

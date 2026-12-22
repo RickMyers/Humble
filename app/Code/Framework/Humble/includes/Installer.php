@@ -1,4 +1,5 @@
 <?php
+namespace Code\Framework\Humble\includes;
 /**
     ______                                             __  
    / ____/________ _____ ___  ___ _      ______  _____/ /__
@@ -22,18 +23,99 @@ class Installer {
     private float $percent      = 0.0;
     private int   $ctr          = 0;
     private int   $admin_id     = 0;
+    private int   $user_id      = 0;
     
     /**
-     * Let's just do a couple of basic things
+     * Let's just save off the project
      */
     public function __construct($project) {
         $this->vars['project'] = $project;
-        $this->installer       = \Environment::getInstaller();                  //change these to non 'get' methods
-        $this->updater         = \Environment::getUpdater();
-        $this->modules         = \Environment::getRequiredModuleConfigurations();        
-        $this->percent         = round(100/((count($this->modules)+2)*2));   
-        @mkdir('../Settings/'.$this->vars['project']->namespace,0775,true);
-        @mkdir('images',0775,true);        
+    }
+
+    /**
+     * Steps to perform the install
+     * 
+     * @return array
+     */
+    public function steps() : array {
+        return [
+            [
+                'method'        => 'prep',
+                'step'          => 'Initialization',
+                'description'   => 'Installation Preparation',
+                'error'         => 'Error writing to Settings file'
+            ],
+            [
+                'method'        => 'init',
+                'step'          => 'Initialization',
+                'description'   => 'Object Instantiation',
+                'error'         => 'Error while trying to create installation objects'
+            ],
+            [
+                'method'        => 'registerApplication',
+                'step'          => 'Registration',
+                'description'   => 'Register Installation',
+                'error'         => 'Error while trying to register application'
+            ],
+            [
+                'method'        => 'install',
+                'step'          => 'Installation',
+                'description'   => 'Framework Module Install',
+                'error'         => 'Error while installing a core module'
+            ],
+            [
+                'method'        => 'create',
+                'step'          => 'Module Creation',
+                'description'   => 'Application Module Create',
+                'error'         => 'Error while creating application main module'
+            ],
+            [
+                'method'        => 'update',
+                'step'          => 'Installation',
+                'description'   => 'Framework Module Update',
+                'error'         => 'Error while updating a core module'
+            ],
+            [
+                'method'        => 'redisUpdate',
+                'step'          => 'Tailor',
+                'description'   => 'Update if REDIS selected',
+                'error'         => 'Error while updating files for REDIS support'
+            ]
+           ]; 
+            
+          /*
+            [
+                'method'        => 'tailor',
+                'step'          => 'Tailoring',
+                'description'   => 'Customizing Application',
+                'error'         => 'Error while customizing application'
+            ],  
+            [
+                'method'        => 'registerUser',
+                'step'          => 'Users',
+                'description'   => 'Register Initial User',
+                'error'         => 'Error while registering first user'
+            ],            
+            [
+                'method'        => 'registerAdministrator',
+                'step'          => 'Users',
+                'description'   => 'Register Administrator',
+                'error'         => 'Error while registering application administrator'
+            ],            
+            [
+                'method'        => 'adminApps',
+                'step'          => 'Creation',
+                'description'   => 'Create Admin App',
+                'error'         => 'Error while creating administration app'
+            ],            
+                    
+            [
+                'method'        => 'finish',
+                'step'          => 'Finalizing',
+                'description'   => 'Finish Installation',
+                'error'         => 'Error while finishing the installation'
+            ]
+        ];*/
     }
     
     /**
@@ -56,7 +138,7 @@ class Installer {
      * @param type $message
      * @return object
      */
-    protected function report($message) : object {
+    public function report($message) : object {
         $this->report[] = $message;
         return $this;
     }
@@ -86,9 +168,23 @@ class Installer {
         $this->vars['app']      = $app    = isset($_POST['app_name'])         ? $_POST['app_name']        : 'app';
         $this->vars['srch']     = $srch   = array('&&USERID&&','&&PASSWORD&&','&&DATABASE&&','&&HOST&&','&&MONGO&&','&&CACHE&&','&&MONGOUSER&&','&&MONGOPWD&&');
         $this->vars['repl']     = $repl   = array($uid,$pwd,$db,$host,$mongo,$cache,$mongou,$mongop);        
-        return file_put_contents("../Settings/".$this->vars['project']->namespace."/Settings.php",str_replace($srch,$repl,file_get_contents('app/Code/Framework/Humble/lib/sample/install/Settings.php')));        
+        return file_put_contents("../../Settings/".$this->vars['project']->namespace."/Settings.php",str_replace($srch,$repl,file_get_contents('Code/Framework/Humble/lib/sample/install/Settings.php')));        
     }
     
+    /**
+     * Allocate key installation objects
+     * 
+     * @return bool
+     */
+    public function init() : bool {
+        $this->updater         = \Environment::updater();        
+        $this->installer       = \Environment::installer();
+        $this->modules         = \Environment::requiredModuleConfigurations();        
+        $this->percent         = round(100/((count($this->modules)+2)*2));   
+        mkdir('../../Settings/'.$this->vars['project']->namespace,0775,true);
+        @mkdir('images',0775,true);        
+        return true;
+    }    
     /**
      * Let's just register this badboy...
      * 
@@ -116,7 +212,7 @@ class Installer {
     public function install() : bool {
         $continue = true;
         foreach ($this->modules as $idx => $etc) {
-            $this->postUpdate('Installing','Installing '.$etc,(++$step*$percent),$log);
+            $this->postUpdate('Installing','Installing '.$etc);
             $this->report('###########################################'."\n");
             $this->report('Installing '.$etc."\n");
             $this->report('###########################################'."\n\n");
@@ -132,8 +228,8 @@ class Installer {
      */
     public function update() : bool {
         $continue = true;
-        foreach ($modules as $idx => $etc) {
-            postUpdate('Updating','Updating '.$etc,(++$step*$percent));
+        foreach ($this->modules as $idx => $etc) {
+            $this->postUpdate('Updating','Updating '.$etc);
             $this->report('###########################################'."\n");
             $this->report('Updating '.$etc."\n");
             $this->report('###########################################'."\n\n");
@@ -148,17 +244,16 @@ class Installer {
      * @return bool
      */
     public function create() : bool {
-        $result = true;
+        $result = true; $output     = []; $rc = -99;
         if ($this->vars['purpose'] !== 'Contribute') {
             $this->report('Creating Main Module'."\n");
             $landing_page   = \Environment::getProject('landing_page');
             $location       = str_replace(["\r","\n","\m"],['','',''],((strncasecmp(PHP_OS, 'WIN', 3) === 0)) ? `where php.exe` : `which php`);
             $cmd            = $location.' CLI.php --b namespace='.$this->vars['project']->namespace.' package='.$this->vars['project']->package.' module='.$this->vars['project']->module. ' email='.$this->vars['project']->author.' main_module=true';
             $this->report("\nExecuting: ".$cmd."\n\n");
-            $output     = []; $rc = -99;
             exec($cmd,$output,$rc);
             $result = $result && ($rc === 0);
-            $this->report("Return Code: ".$rc."\nOuput Follows\n");
+            $this->report("Creation Return Code: ".$rc."\nOuput Follows\n");
             foreach ($output as $row) {
                 $this->report($row."\n");
             }
@@ -174,13 +269,13 @@ class Installer {
                 exec($cmd,$output,$rc);
                 $result = $result && ($rc === 0);
                 $this->report("\nExecuting: ".$cmd."\n\n");
-                $this->report("Return Code: ".$rc."\nOuput Follows\n");
+                $this->report("Installation Return Code: ".$rc."\nOuput Follows\n");
                 foreach ($output as $result) {
                     $this->report($row."\n");
                 }  
                 if ($result) {
                     $cmd            = $location.' CLI.php --e ns='.$this->vars['project']->namespace;
-                    $this->report("\nExecuting: ".$cmd."\n\n");
+                    $this->report("\nEnabling Executing: ".$cmd."\n\n");
                     exec($cmd,$output,$rc);
                     $result = $result && ($rc === 0);
                     $this->report("Return Code: ".$rc."\nOuput Follows\n");
@@ -194,12 +289,37 @@ class Installer {
     }
     
     /**
+     * If REDIS was selected as the primary cache engine, uncomments a line in the constants file
+     * 
+     * @return bool
+     */
+    public function redisUpdate() : bool {
+        $result = true;
+        if (($this->vars['redis']) && (file_exists($custom = 'Code/'.$this->vars['project']->package.'/'.$this->vars['project']->module.'/etc/Constants.php'))) {  //You chose REDIS for cache, so going to uncomment out the line in the Custom.php file
+            foreach ($lines = explode("\n",$custom) as $idx => $line) {
+                if (strpos($line,'$USE_REDIS') && (substr($line,0,2)=='//')) {
+                    $lines[$idx] = substr($line,2);
+                }
+            }
+            $result = file_put_contents($custom,implode("\n",$lines));
+        }
+        return $result;
+    }
+    
+    /**
      * Registers initial user
      * 
      * @return bool
      */
     public function registerUser() : bool {
-        return true;
+        if ($this->vars['purpose'] === 'Contribute') {
+            \Humble::entity('humble/users')->createUserEntities();              //Clone user tables from admin table
+            $this->updater->update('Code/Framework/Humble/etc/config.xml');              //Register new tables
+            $this->$user_id = \Humble::entity('humble/users')->newUser($_POST['username'],MD5($this->vars['upwd']),$this->vars['fname'],$this->vars['lname'],$this->vars['email']);
+        } else {
+            $this->user_id = \Humble::entity('default/users')->newUser($_POST['username'],MD5($this->vars['upwd'],$this->vars['fname'],$this->vars['lname'],$this->vars['email']));        
+        }
+        return $this->user_id;
     }
     
     /**
@@ -212,6 +332,30 @@ class Installer {
     }
     
     /**
+     * Returns true if both users have been created
+     * 
+     * @return bool
+     */
+    public function usersCreated() : bool {
+        return $this->admin_id && $this->user_id;
+    }
+    
+    /**
+     * Attempts to create the default admin application if this is a 'Development' installation
+     * 
+     * @return bool
+     */
+    public function adminApp() : bool {
+        $rc = 0;
+        if ($this->vars['purpose'] !== 'Contribute') {        
+            $cmd = 'php CLI.php --admin-apps ns='.$this->vars['project']->namespace.' nm='.$this->vars['app'];
+            postUpdate('Creating Admin App');
+            exec($cmd,$results,$rc);
+        }
+        return ($rc === 0);
+    }
+    
+    /**
      * Tailors the individual application
      * 
      * @return bool
@@ -219,10 +363,45 @@ class Installer {
     public function tailor() : bool {
         if ($this->vars['purpose'] !== 'Contribute') {
             $install_manager = \Humble::model('humble/manager');        
-            $install_manager->tailorSystem($project);                               //We are going to have to copy a model and a controller into the new module to handle logging in        
-            $install_manager->setAdminId($admin_id)->setDescription('Homepage Controller')->setActionDescription('The Home Page')->createLandingPage($project);            
+            $install_manager->tailorSystem($this->vars['project']);             //We are going to have to copy a model and a controller into the new module to handle logging in        
+            $install_manager->setAdminId($this->admin_id)->setDescription('Homepage Controller')->setActionDescription('The Home Page')->createLandingPage($this->vars['project']);            
         }
         return true;
+    }
+    
+    /**
+     * Attempts to create the command line scripts for the application and cleans up the ones used during installation
+     * 
+     * @return bool
+     */
+    public function drivers() : bool {
+        print('Attempting to create drivers'."\n");
+        $linux_sh = strtolower((string)$this->vars['project']->factory_name);
+        @copy('humble.bat',strtolower((string)$this->vars['project']->factory_name).'.bat');
+        @copy('humble',$linux_sh);
+        @chmod($linux_sh,0775);
+        $x = (file_exists('../Humble.php')) ? @unlink('../Humble.php') : '';
+        $x = (file_exists('../humble.bat')) ? @unlink('../humble.bat') : '';
+        $x = (file_exists('Humble.bat'))    ? @unlink('Humble.bat') : '';
+        $x = (file_exists('../humble'))     ? @unlink('../humble') : '';
+        $x = (file_exists('humble'))        ? @unlink('humble') : '';
+        file_put_contents($linux_sh,str_replace("\r","",file_get_contents($linux_sh)));
+        if (file_exists('../.htaccess')) {
+            $parts  = explode('/',$this->vars['project']->landing_page);
+            $srch   = ['&&NAMESPACE&&','&&PACKAGE&&','&&MODULE&&','&&CONTROLLER&&','&&PAGE&&'];
+            $repl   = [$this->vars['project']->namespace,$this->vars['project']->package,$this->vars['project']->module,$parts[2],$parts[3]];
+            file_put_contents('../.htaccess',str_replace($srch,$repl,file_get_contents('../.htaccess')));
+        }
+        print("done with creating drivers\n\n");        
+    }
+    
+    /**
+     * Let's run the update one more time on the main module... just 'cause
+     * 
+     * @return bool
+     */
+    public function updateMainModule() : bool {
+        return $this->updater->update('Code/'.$this->vars['project']->package.'/'.$this->vars['project']->module.'/etc/config.xml');
     }
     
     /**
@@ -231,11 +410,21 @@ class Installer {
      * @return bool
      */
     public function finalize() : bool {
-        chdir('..');
-        foreach ($report as $line) {
-            print($line."\n");
-        }
-        return file_put_contents('install.log',implode("\n",$report));
+        if (!$this->usersCreated()) {
+            $results = ob_get_flush();
+            file_put_contents('install_failed.txt',$results);
+            print('<pre>'.$results."\n\n");
+            foreach ($this->report as $row) {
+                print($row."\n");
+            }
+            die('Install did not complete, no user was created'."\n");
+        }         
+        session_start();
+        $_SESSION['uid'] = $this->user_id;
+        $this->installer->disable();                                            //Disabling the installer to prevent accidental re-run        
+        chdir('..');        
+        @unlink('install_status.json');
+        return file_put_contents('install.log',implode("\n",$this->report));
     }
     
     /**
@@ -244,9 +433,9 @@ class Installer {
      * @return bool
      */
     public function cleanup() : bool {
-        if ($this->finalize()) {
+
             //maybe do something else?
-        };
+
         return true;
     }
     

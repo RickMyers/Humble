@@ -169,7 +169,7 @@ class Str extends Helper implements \Countable, \ArrayAccess, \IteratorAggregate
 
     
     public function template($template=false,$data=false) {
-        $templater = Environment::getInternalTemplater();
+        $templater = Environment::internalTemplater();
     }
     
     /**

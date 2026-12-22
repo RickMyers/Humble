@@ -52,7 +52,7 @@ require_once 'Test.php';
 $p = new Test();
 print_r($p);
 chdir($h);*/
-//$updater = Environment::getUpdater();
+//$updater = Environment::updater();
 
 //$updater->scanExternalDirectories();
 
@@ -91,8 +91,8 @@ $p=Humble::push('testEvent',['moe','larry','curly']);
 print_r($p);
 print(time()-$x."\n");*/
 
-/*$root       = Environment::getRoot('humble');
-$rain       = Environment::getInternalTemplater($root.'/lib/sample/install','xml');
+/*$root       = Environment::root('humble');
+$rain       = Environment::internalTemplater($root.'/lib/sample/install','xml');
 print_r($rain);
 */
 //$mail_test = Humble::helper('humble/email');
@@ -121,7 +121,7 @@ Humble::spawn('testp.php',$args,'/var/www/test');
     //    $memory = Humble::helper('admin/system')->serverMemoryUsage();
   //      print_r($memory);
 //print(explode(' ',file_get_contents('/proc/loadavg'))[0]."\n");
-//print_r(Environment::getApplication());
+//print_r(Environment::application());
 //print_r(Humble::entity('admin/users')->_polyglot(true)->setId(1)->information());
 //print_r(Humble::entity('paradigm/file/triggers')->fetch());
 /*
@@ -138,7 +138,7 @@ if ($data = fread($fp,$howmuch)) {
 
 
 */
-//print_r(Environment::getApplication('exceptions'));
+//print_r(Environment::application('exceptions'));
 //Humble::emit('doSomething',['moe'=>1,'larry'=>2,'curly'=>3]);
 /*$faker = Humble::model('humble/faker');
 
@@ -150,7 +150,7 @@ for ($i=0; $i<20; $i++) {
 //$monitor = Humble::model('admin/monitor');
 //$monitor->clear();print("\n");
 //print_r($monitor->snapshot());
-//print_r(Environment::getUpdater()->moduleEntities('humble'));
+//print_r(Environment::updater()->moduleEntities('humble'));
 //print('Setting: '.Environment::flag('display_mysql_errors')."\n");
 //Humble::model('admin/menus')->sort();
 

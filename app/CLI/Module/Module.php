@@ -38,7 +38,7 @@ class Module extends CLI implements CLIInterface
                     }
                 } else {
                     print("Installing...\n");
-                    $utility = \Environment::getInstaller();
+                    $utility = \Environment::installer();
                     $utility->setSource($etc);
                     $utility->install();
                 }
@@ -143,7 +143,7 @@ class Module extends CLI implements CLIInterface
                 print("\t".++$ctr.') '.(is_array($module) ? $module['namespace'] : $module)."\n");
             }
             print("\n");
-            $updater = \Environment::getUpdater();    
+            $updater = \Environment::updater();    
             foreach ($modules as $module) {
                 $namespace = (is_array($module) ? $module['namespace'] : $module);
                 $updater->output('BEGIN','');

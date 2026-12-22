@@ -15,7 +15,7 @@ Scans for changes using Reflection...
 main:
 
 require_once 'Humble.php';
-$updater    = \Environment::getUpdater();
+$updater    = \Environment::updater();
 $cadence    = Humble::cache('cadence-config');
 $external   = \Environment::application('external');
 $externals  = Humble::cache('externals-array');

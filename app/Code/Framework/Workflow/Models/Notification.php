@@ -145,7 +145,7 @@ class Notification extends Model {
             $cfg    = $EVENT->fetch();
             if (isset($cfg['email_template']) && isset($cfg['recipients']) && ($cfg['recipients'])) {
                 @mkdir('tpl/cache',0775,true);
-                $tpl = Environment::getInternalTemplater('tpl');
+                $tpl = Environment::internalTemplater('tpl');
                 $template_file = 'tpl/'.md5($cfg['email_template']).'.rain';
                 file_put_contents($template_file,$cfg['email_template']);
                 foreach ($data as $key => $value) {

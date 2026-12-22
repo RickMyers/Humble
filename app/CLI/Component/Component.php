@@ -53,7 +53,7 @@ class Component extends CLI implements CLIInterface
         $args       = self::arguments();
         $file       = $args['file'];
         print($file."\n");
-        $compiler   = \Environment::getCompiler();
+        $compiler   = \Environment::compiler();
         $compiler->compileFile($file);
     }
 

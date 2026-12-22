@@ -77,7 +77,7 @@ XML;
                     print($XML);
                     break;
                 default     :
-                    $rain = \Environment::getInternalTemplater('Code/Framework/Humble/Views/Exceptions/');
+                    $rain = \Environment::internalTemplater('Code/Framework/Humble/Views/Exceptions/');
                     $rain->assign('ex',$e);
                     $rain->assign('title',$type);
                     $rain->assign('dump',htmlentities($e->getTraceAsString()));

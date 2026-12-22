@@ -339,7 +339,7 @@ class Environment {
      * @param string $namespace
      * @return boolean
      */
-    public static function getRoot($namespace=false) {
+    public static function root($namespace=false) {
         $root = false;
         if ($namespace) {
             $module = \Humble::module($namespace);
@@ -356,7 +356,7 @@ class Environment {
      * 
      * @return string
      */
-    public static function  getDateFormat() {
+    public static function  dateFormat() {
         $defaults    = self::application('default');
         return (isset($defaults['date_format'])) ? $defaults['date_format'] : 'Y-m-d';
     }
@@ -366,7 +366,7 @@ class Environment {
      * 
      * @return string
      */
-    public static function  getTimeFormat() {
+    public static function  timeFormat() {
         $defaults    = self::application('default');
         return (isset($defaults['time_format'])) ? $defaults['time_format'] : 'H:i:s';
     }
@@ -376,7 +376,7 @@ class Environment {
      * 
      * @return string
      */
-    public static function  getTimestampFormat() {
+    public static function  timestampFormat() {
         $defaults    = self::application('default');
         return (isset($defaults['timestamp_format'])) ? $defaults['timestamp_format'] : 'Y-m-d H:i:s';
     }
@@ -597,7 +597,7 @@ class Environment {
      *
      * @return \Rain\Tpl
      */
-    public static function getInternalTemplater($root='',$extension='rain',$cache=false) {
+    public static function internalTemplater($root='',$extension='rain',$cache=false) {
         $root   = ($root) ? $root : getcwd();
         $root   = (substr($root,-1,1)==='/') ? $root : $root.'/';
         $cache  = ($cache) ? $cache : $root.'cache/';
@@ -884,24 +884,14 @@ class Environment {
      * @TODO:  CACHE THIS!!!!  base it on how application works
      * @return object
      */
-    public static function getProject($node=false) {
+    public static function project($node=false) {
         $project = (self::$project) ? self::$project : (self::$project = (file_exists('../Humble.project') ? json_decode(file_get_contents('../Humble.project')) : false));
         if ($node) {
             $project = (isset(self::$project->$node) ? self::$project->$node : null);
         }
         return $project;
     }
-
-    /**
-     * Just a relay for a shorter naming syntax
-     * 
-     * @param type $node
-     * @return type
-     */
-    public static function project($node=false) {
-        return self::getProject($node);
-    }    
-    
+   
     /**
      * 4000th recursive thingy routine
      * 
@@ -977,6 +967,13 @@ class Environment {
         return ($info !== null);
     }
 
+    /**
+     * Does what the title of the function says
+     * 
+     * @param type $root
+     * @param type $filename
+     * @return string
+     */
     private static function findFilesInDirectory($root=false,$filename='') {
         $files  = [];
         $dir    = dir($root);
@@ -999,7 +996,7 @@ class Environment {
      *
      * @return array
      */
-    public static function getRequiredModuleConfigurations() {
+    public static function requiredModuleConfigurations() {
         $available      = []; $required       = [];
         $all_configs    = self::findFilesInDirectory('Code','config.xml');
         foreach ($all_configs as $config) {
@@ -1026,7 +1023,7 @@ class Environment {
      *
      * @return array
      */
-    public static function getAvailablePackages() {
+    public static function availablePackages() {
         $pkgs   = [];
         $dir    = dir('Code');
         while (($entry = $dir->read()) !== false) {
@@ -1043,7 +1040,7 @@ class Environment {
     /**
      *
      */
-    public static function getCompiler()  {
+    public static function compiler()  {
         return new \Code\Framework\Humble\Helpers\Compiler();
         //return Singleton::getCompiler();
     }
@@ -1051,22 +1048,22 @@ class Environment {
     /**
      *
      */
-    public static function getMonitor()  {
+    public static function monitor()  {
         return Singleton::getMonitor();
     }
     
     /**
      *
      */
-    public static function getInstaller()  {
-        return Singleton::getInstaller();
+    public static function installer()  {
+        return \Singleton::getInstaller();
     }
 
     /**
      *
      */
-    public static function getUpdater()  {
-        return Singleton::getUpdater();
+    public static function updater()  {
+        return \Singleton::getUpdater();
     }
 
     /**

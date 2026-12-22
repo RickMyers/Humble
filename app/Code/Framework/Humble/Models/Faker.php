@@ -53,7 +53,7 @@ class Faker extends Model
     }
 
     protected function prime() {
-        $source     = Environment::getRoot('humble').'/lib/fake/data';
+        $source     = Environment::root('humble').'/lib/fake/data';
         $cities     = $source.'/addresses/city_list.json';
         $streets    = $source.'/addresses/streets.json';
         $names      = [

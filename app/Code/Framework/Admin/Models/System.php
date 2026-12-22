@@ -49,8 +49,8 @@ class System extends Model
      * 
      */
     public function save() {
-        $root       = Environment::getRoot('humble');
-        $rain       = Environment::getInternalTemplater($root.'/lib/sample/install','xml');
+        $root       = Environment::root('humble');
+        $rain       = Environment::internalTemplater($root.'/lib/sample/install','xml');
         $rain->assign('state',      (($this->getState())         ? $this->getState() : 'DEVELOPMENT'));
         $rain->assign('enabled',    (($this->getEnabled())       ? 1 : 0));
         $rain->assign('installer',  (($this->getInstaller())     ? 1 : 0));

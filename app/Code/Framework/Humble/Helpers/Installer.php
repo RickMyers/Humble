@@ -237,7 +237,7 @@ SQL;
         $source     = $module['package'].'/'.str_replace('_','/',$controller);
         $dest       = $source.'/Cache';
         $files      = \Humble::helper('humble/directory')->listDirectory('Code/'.$source,false); //this is weird... where do I prepend 'Code' to the name already?
-        $compiler   = \Environment::getCompiler();
+        $compiler   = \Environment::compiler();
         $compiler->setSource($source);
         $compiler->setDestination($dest);
         foreach ($files as $file) {

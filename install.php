@@ -21,12 +21,6 @@ IMPORTANT:
 
  -------------------------------------------------------------------------------*/
 
-
-function createMainModule($project) {
- 
-}
-//==============================================================================
-
 ob_start();
 if (!file_exists('Humble.project')) {
     die('<h1>Missing Project File.  Run "humble --project" at the command line to create one</h1>');
@@ -54,11 +48,11 @@ if (!empty($xml)) {
 }
 switch ($method) {
     case "mysql"    :
-        $action = isset($_POST['action']) ? $_POST['action']    : false;
-        $host = isset($_POST['dbhost'])   ? $_POST['dbhost']    : false;
-        $uid  = isset($_POST['userid'])   ? $_POST['userid']    : false;
-        $pwd  = isset($_POST['password']) ? $_POST['password']  : false;
-        $db   = isset($_POST['db'])       ? $_POST['db']        : false;
+        $action = isset($_POST['action'])   ? $_POST['action']    : false;
+        $host   = isset($_POST['dbhost'])   ? $_POST['dbhost']    : false;
+        $uid    = isset($_POST['userid'])   ? $_POST['userid']    : false;
+        $pwd    = isset($_POST['password']) ? $_POST['password']  : false;
+        $db     = isset($_POST['db'])       ? $_POST['db']        : false;
         if (!$action) {
             if ($host && $uid && $db) {
                 $conn = @new mysqli($host,$uid,$pwd,$db);
@@ -465,7 +459,7 @@ switch ($method) {
                 </tr>
             </table>
             <script type="text/javascript">
-                (function () {
+                (() => {
                     new EasyEdits('/web/edits/newdb.json','new-db');
                     new EasyEdits('/web/edits/newmongodb.json','new-mongodb');
                     new EasyEdits('/web/edits/install.json','install-form');
@@ -487,157 +481,31 @@ switch ($method) {
         if (!$project = json_decode(file_get_contents('Humble.project'))) {
             die("Project file either not found or corrupted, please correct and try again\n");
         };        
-        $steps = [
-            [
-                'method'        => 'prep',
-                'step'          => 'Initialization',
-                'description'   => 'Installation Preparation',
-                'error'         => 'Error writing to Settings file'
-            ],
-            [
-                'method'        => 'registerApplication',
-                'step'          => 'Registration',
-                'description'   => 'Register Installation',
-                'error'         => 'Error while trying to register application'
-            ],
-            [
-                'method'        => 'install',
-                'step'          => 'Installation',
-                'description'   => 'Framework Module Install',
-                'error'         => 'Error while installing a core module'
-            ],
-            [
-                'method'        => 'update',
-                'step'          => 'Installation',
-                'description'   => 'Framework Module Update',
-                'error'         => 'Error while updating a core module'
-            ],
-            [
-                'method'        => 'create',
-                'step'          => 'Module Creation',
-                'description'   => 'Application Module Create',
-                'error'         => 'Error while creating application main module'
-            ],
-            [
-                'method'        => 'registerUser',
-                'step'          => 'Users',
-                'description'   => 'Register Initial User',
-                'error'         => 'Error while registering first user'
-            ],            
-            [
-                'method'        => 'registerAdministrator',
-                'step'          => 'Users',
-                'description'   => 'Register Administrator',
-                'error'         => 'Error while registering application administrator'
-            ],            
-            [
-                'method'        => 'tailor',
-                'step'          => 'Tailoring',
-                'description'   => 'Customizing Application',
-                'error'         => 'Error while customizing application'
-            ],            
-            [
-                'method'        => 'finish',
-                'step'          => 'Finalizing',
-                'description'   => 'Finish Installation',
-                'error'         => 'Error while finishing the installation'
-            ]
-        ];
-        print('<pre style="text-align: left">');
-        ob_start();
         chdir('app');
         require_once('Humble.php');
-        require 'Code/Framework/Humble/includes/Installer.php';
-        $driver = new Installer($project);
- 
-        $step_ctr = 0; $continue = true;
+        $driver     = new Code\Framework\Humble\includes\Installer($project);
+        $steps      = $driver->steps();
+        $step_ctr   = 0;
+        $continue   = true;
         while (($step_ctr < count($steps)) && $continue) {
-            $step   = $steps[$step_ctr++];                                        //note where the increment operator is...
+            $step   = $steps[$step_ctr++];                                      //note where the increment operator is...
             $method = $step['method'];
             $driver->postUpdate($step['step'],$step['description']);
+            ob_start();
             if (!$continue = $continue && $driver->$method()) {
                 print("Error: ".$step['error']."\n");
                 $driver->cleanup();
-                die("\n\nInstallation Aborted\n\n");
+                print("\n\nInstallation Aborted\n\n");
+                $driver->report(ob_get_flush());
+                die();
             }
+            $driver->report(ob_get_flush());
         }
         die("Done!\n");
-
-
-        
-
-
         
         //======================================================================
-        $custom = 'Code/'.$project->package.'/'.$project->module.'/etc/Constants.php'; 
-        if (($redis) && (file_exists($custom))) {                               //You chose REDIS for cache, so going to uncomment out the line in the Custom.php file
-            foreach ($lines = explode("\n",$custom) as $idx => $line) {
-                if (strpos($line,'$USE_REDIS') && (substr($line,0,2)=='//')) {
-                    $lines[$idx] = substr($line,2);
-                }
-            }
-            file_put_contents($custom,implode("\n",$lines));
-        }
-        
-        
-        
-        
-        //
-        // ###NOW RUN UPDATE ON EACH MODULE!!!!#######
-        //
-
-        $util->update('Code/'.$project->package.'/'.$project->module.'/etc/config.xml');
-        postUpdate('Finalizing','Registering Administrator',(++$step*$percent));
-        $user_id = false;
-        if ($purpose === 'Contribute') {
-            \Humble::entity('humble/users')->createUserEntities();              //Clone user tables from admin table
-            $util->update('Code/Framework/Humble/etc/config.xml');              //Register new tables
-            $user_id = \Humble::entity('humble/users')->newUser($_POST['username'],MD5($upwd),$fname,$lname,$email);
-        } else {
-            $user_id = \Humble::entity('default/users')->newUser($_POST['username'],MD5($upwd),$fname,$lname,$email);        
-        }
-        
-        if (!$user_id ||  !$admin_id) {
-            $results = ob_get_flush();
-            file_put_contents('install_failed.txt',$results);
-            print('<pre>'.$results."\n\n\n".'</pre>');
-            die('Install did not complete, no user was created'."\n");
-        } 
-        
-        $util->disable();                                                       //Disabling the installer to prevent accidental re-run
-        session_start();
-        $_SESSION['uid'] = $user_id;
-        print('Attempting to create drivers'."\n");
-        $linux_sh = strtolower((string)$project->factory_name);
-        @copy('humble.bat',strtolower((string)$project->factory_name).'.bat');
-        @copy('humble',$linux_sh);
-        @chmod($linux_sh,0775);
-        $x = (file_exists('../Humble.php')) ? @unlink('../Humble.php') : '';
-        $x = (file_exists('../humble.bat')) ? @unlink('../humble.bat') : '';
-        $x = (file_exists('Humble.bat'))    ? @unlink('Humble.bat') : '';
-        $x = (file_exists('../humble'))     ? @unlink('../humble') : '';
-        $x = (file_exists('humble'))        ? @unlink('humble') : '';
-        file_put_contents($linux_sh,str_replace("\r","",file_get_contents($linux_sh)));
-        if (file_exists('../.htaccess')) {
-            $parts  = explode('/',$project->landing_page);
-            $srch   = ['&&NAMESPACE&&','&&PACKAGE&&','&&MODULE&&','&&CONTROLLER&&','&&PAGE&&'];
-            $repl   = [$project->namespace,$project->package,$project->module,$parts[2],$parts[3]];
-            file_put_contents('../.htaccess',str_replace($srch,$repl,file_get_contents('../.htaccess')));
-        }
-        print("done with creating drivers\n\n");
-        //if error, then print log
-        //print('<html><body><textarea style="width: 100%; height: 100%">'.$log.'</textarea></body></html>');
-
-        //now create the admin app
-        $cmd = 'php CLI.php --admin-apps ns='.$project->namespace.' nm='.$app;
-        postUpdate('Creating Admin App');
-        exec($cmd,$results,$rc);
-        print('Admin App Results: '.$rc."\n");
-        print("\n".'Done with installation'."\n");
-        postUpdate('Complete','Finished',100);
-        $log = ob_get_flush();
-        file_put_contents('../install.log',$log);
-        @unlink('../install_status.json');        
+        //Run the update of main module one more time...
+        $driver->updateMainModule(); 
         ?>
         <script>
             window.location.href = '/index.html?message=Installation Completed, Please Login...';

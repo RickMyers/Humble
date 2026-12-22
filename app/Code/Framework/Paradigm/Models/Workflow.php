@@ -135,7 +135,7 @@ class Workflow extends Model
     public function import() {
         //cache a copy of the workflow first for posterity sake
         $results  = [];
-        $dest     = Environment::getRoot('paradigm').'lib/workflows/cache/';
+        $dest     = Environment::root('paradigm').'lib/workflows/cache/';
         @mkdir($dest,0775,true);
         $results[] = '#########################################################';
         $results[] = 'Received a workflow'."\n\n";

@@ -24,7 +24,7 @@ class Workflow extends CLI implements CLIInterface
     public static function generate() {
         print('Beginning generate'."\n");
         foreach (self::namespaces(self::arguments()) as $namespace) {
-            $updater = \Environment::getUpdater();
+            $updater = \Environment::updater();
             $updater->generateWorkflows($namespace);
         }
 
@@ -35,7 +35,7 @@ class Workflow extends CLI implements CLIInterface
      */
     public static function scan() {
         print('Beginning scan for workflow components'."\n");
-        $installer = \Environment::getInstaller();
+        $installer = \Environment::installer();
         foreach (self::namespaces(self::arguments()) as $namespace) {
             $installer->registerWorkflowComponents($namespace);
         }

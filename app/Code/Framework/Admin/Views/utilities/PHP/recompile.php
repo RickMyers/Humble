@@ -4,7 +4,7 @@
  * so is not recommended... but yes you can do this.
  */
 if ($_SESSION['admin_id'] ?? false) {
-    $util   = \Environment::getCompiler();
+    $util   = \Environment::compiler();
     foreach (\Humble::entity('humble/modules')->setEnabled('Y')->fetch() as $idx => $module) {
         $namespace   = $module['namespace'];
         $src         = 'Code/'.$module['package'].'/'.str_replace('_','/',$module['controllers']);

@@ -40,9 +40,9 @@ $modules                    = Humble::entity('humble/modules')->setEnabled('Y')-
 $system                     = Humble::entity('admin/system/monitor');
 $job_queue                  = Humble::entity('paradigm/job/queue');
 $event_queue                = Humble::entity('paradigm/system/events');
-$monitor                    = \Environment::getMonitor();                       //System monitor for checking on performance
-$updater                    = \Environment::getUpdater();                       //Singleton reference to the module updater
-$installer                  = \Environment::getInstaller();                     //Singleton reference to the module installer
+$monitor                    = \Environment::monitor();                       //System monitor for checking on performance
+$updater                    = \Environment::updater();                       //Singleton reference to the module updater
+$installer                  = \Environment::installer();                     //Singleton reference to the module installer
 $is_production              = \Environment::isProduction();                     //Am I in production? Somethings will be skipped if so
 $project                    = \Environment::project();
 $config                     = (\Environment::namespace() !== 'humble') ? 'Code/'.$project->package.'/'.$project->module.'/etc/cadence.json' : 'Code/Framework/Humble/etc/application.json';
@@ -131,7 +131,7 @@ function scanControllersForChanges($last_run=false) {
                     if ($ft !== ($st = strtotime($metadata['compiled']))) {
                        logMessage('---------> Going to compile '.$file." [".$ft."/".$st."]");
                        if (count($errors = json_decode($controller->check($metadata['namespace'],$metadata['controller'],'JSON')))==0) {
-                           $compiler   = ($compiler) ? $compiler : \Environment::getCompiler();
+                           $compiler   = ($compiler) ? $compiler : \Environment::compiler();
                            $compiler->compile($metadata['namespace'].'/'.$metadata['controller']);
                        } else {
                            foreach ($errors as $error) {
