@@ -184,7 +184,7 @@ class Installer {
         $this->installer       = \Environment::installer();
         $this->modules         = \Environment::requiredModuleConfigurations();        
         $this->percent         = round(100/((count($this->modules)+2)*2));   
-        mkdir('../../Settings/'.$this->vars['project']->namespace,0775,true);
+        @mkdir('../../Settings/'.$this->vars['project']->namespace,0775,true);
         @mkdir('images',0775,true);        
         return true;
     }    
@@ -318,7 +318,7 @@ class Installer {
         if ($this->vars['purpose'] === 'Contribute') {
             \Humble::entity('humble/users')->createUserEntities();              //Clone user tables from admin table
             $this->updater->update('Code/Framework/Humble/etc/config.xml');              //Register new tables
-            $this->$user_id = \Humble::entity('humble/users')->newUser($_POST['username'],MD5($this->vars['upwd']),$this->vars['fname'],$this->vars['lname'],$this->vars['email']);
+            $this->user_id = \Humble::entity('humble/users')->newUser($_POST['username'],MD5($this->vars['upwd']),$this->vars['fname'],$this->vars['lname'],$this->vars['email']);
         } else {
             $this->user_id = \Humble::entity('default/users')->newUser($_POST['username'],MD5($this->vars['upwd'],$this->vars['fname'],$this->vars['lname'],$this->vars['email']));        
         }
