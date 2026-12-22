@@ -69,7 +69,7 @@ class Settings
         $credentials    = '';
         $client =  new SecretsManagerClient([
             'version' => '&&VERSION&&',
-            'region' => '&&REGION&&'
+            'region'  => '&&REGION&&'
         ]);
         try {
             if ($results = $client->getSecretValue(['SecretId' => $this->secrets_id])) {

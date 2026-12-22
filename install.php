@@ -384,29 +384,91 @@ switch ($method) {
                                 </fieldset>
                                 <div style="clear: both"></div>
                             </div>
-                            <div id="installer-options" class='installer-form-div' style="display: flex; flex-direction: column; justify-content: left; padding-left: 10px ">
+                            <div id="installer-options" class='installer-form-div'>
                                 <fieldset><legend>Installation Options</legend>
                                     <label for="templater">Default Templater: </label>
                                     <select name="templater" id="templater">
-                                        <option value="Twig"> Twig </option>
+                                        <option value="Twig">   Twig </option>
                                         <option value="Smarty" selected="true"> Smarty </option>
-                                        <option value="Latte"> Latte </option>
-                                        <option value="Blade"> Blade </option>
+                                        <option value="Latte">  Latte </option>
+                                        <option value="Blade">  Blade </option>
                                         <option value="Savant"> Savant </option>
-                                        <option value="TBS"> Tiny But Strong </option>
-                                        <option value="PHP Tal"> PHPTal </option>
-                                        <option value="Rain"> Rain </option>
+                                        <option value="TBS">    Tiny But Strong </option>
+                                        <option value="PHPTal"> PHPTal </option>
+                                        <option value="Rain">   Rain </option>
                                         <option value="Mustache"> Mustache </option>
-                                        <option value="PHP"> PHP </option>
+                                        <option value="PHP">    PHP </option>
+                                        <option value="Pug">    Pug PHP </option>
+                                        <option value="Volt">   Volt </option>
+                                        <option value="Plates"> Plates </option>
+                                        <option value="Slim">   SlimPHP </option>
                                     </select><br /><br />
-                                    <label for="landing-default">Landing Page: </label>
-                                    <input type="radio" name="landing" id="landing-default" checked="checked" value="default" /> Default
-                                    <input type="radio" name="landing" id="landing-enhanced" value="enhanced" /> Enhanced (alpha)<br /><br />
-                                    <input type="checkbox" name="authorization_engine" id="authorization_engine" value="Y" /> Include Basic Authorization Engine<br /><br />
-                                    <input type="checkbox" name="roles_and_relationships" id="roles_and_relationships" value="Y" /> Include Roles And Relationships Features<br /><br />
-                                    <input type="checkbox" name="socket_server" id="socket_server" value="Y" /> Install Socket Server (Node.js/NPM Required)<br /><br />
-                                    Admin App Name: <input type="text" name="app_name" id="app_name" value="app" /><br /><br />
-                                    
+                                    <table style="" cellspacing="2" cellpadding="2">
+                                       <tr>
+                                            <td><input type="checkbox" name="enhanced_landing" id="enhanced_landing" value="Y" />
+                                            </td>
+                                            <td>
+                                                Use the enhanced landing page
+                                            </td>
+                                            <td>
+                                                <img src="/web/images/info.png" height="25" title="" style="cursor: pointer" />
+                                            </td>                                            
+                                        </tr>                                        
+                                        <tr>
+                                            <td><input type="checkbox" name="authorization_engine" id="authorization_engine" value="Y" />
+                                            </td>
+                                            <td>
+                                                Include Basic Authorization Engine
+                                            </td>
+                                            <td>
+                                                <img src="/web/images/info.png" height="25" title="" style="cursor: pointer" />
+                                            </td>                                            
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="roles_and_relationships" id="roles_and_relationships" value="Y" />
+                                            </td>
+                                            <td>
+                                                Include Roles And Relationships Features
+                                            </td>
+                                            <td>
+                                                <img src="/web/images/info.png" height="25" title="" style="cursor: pointer" />
+                                            </td>                                            
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="socket_server" id="socket_server" value="Y" />
+                                            </td>
+                                            <td>
+                                                Install Socket Server (Node.js/NPM Required)
+                                            </td>
+                                            <td>
+                                                <img src="/web/images/info.png" height="25" title="" style="cursor: pointer" />
+                                            </td>                                            
+                                        </tr>     
+                                        <tr>
+                                            <td>
+                                                <input type="checkbox" name="aws_secret_manager" id="aws_secret_manager" value="Y" />
+                                            </td>
+                                            <td>
+                                                Use AWS Secret Manager for Settings
+                                            </td>
+                                            <td>
+                                                <img src="/web/images/info.png" height="25" title="" style="cursor: pointer" />
+                                            </td>                                            
+                                        </tr>                                          
+                                        <tr>
+                                            <td>
+                                                &nbsp;
+                                            </td>
+                                            <td>
+                                                Admin App Name: <input type="text" name="app_name" id="app_name" value="app" />
+                                            </td>
+                                            <td>
+                                                <img src="/web/images/info.png" height="25" title="" style="cursor: pointer" />
+                                            </td>                                            
+                                        </tr>                                        
+                                    </table>
                                 </fieldset>
                             </div>                        
                         </form>

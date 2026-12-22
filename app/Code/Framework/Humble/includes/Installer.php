@@ -29,6 +29,7 @@ class Installer {
      * Let's just save off the project
      */
     public function __construct($project) {
+        print('<pre>');
         $this->vars['project'] = $project;
     }
 
@@ -77,19 +78,16 @@ class Installer {
             ],
             [
                 'method'        => 'redisUpdate',
-                'step'          => 'Tailor',
+                'step'          => 'Tailoring',
                 'description'   => 'Update if REDIS selected',
                 'error'         => 'Error while updating files for REDIS support'
-            ]
-           ]; 
-            
-          /*
+            ],
             [
                 'method'        => 'tailor',
                 'step'          => 'Tailoring',
                 'description'   => 'Customizing Application',
                 'error'         => 'Error while customizing application'
-            ],  
+            ] ,
             [
                 'method'        => 'registerUser',
                 'step'          => 'Users',
@@ -101,7 +99,12 @@ class Installer {
                 'step'          => 'Users',
                 'description'   => 'Register Administrator',
                 'error'         => 'Error while registering application administrator'
-            ],            
+            ]
+        ];
+            
+
+        /*
+       
             [
                 'method'        => 'adminApps',
                 'step'          => 'Creation',
@@ -438,5 +441,10 @@ class Installer {
 
         return true;
     }
-    
+ 
+    public function __destruct() {
+        foreach ($this->report as $row) {
+            print($row."\n");
+        }
+    }
 }
