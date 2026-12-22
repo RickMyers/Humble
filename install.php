@@ -205,7 +205,7 @@ CONFIG;
                 update: function () {
                     (new EasyAjax('/install_status.json')).then(function (response) {
                         var progress = JSON.parse(response);
-                        console.log(progress);
+                        //console.log(progress);
                         if (progress) {
                             $('#install-status-stage').html(progress.stage);
                             $('#install-status-step').html(progress.step);

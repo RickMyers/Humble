@@ -22,8 +22,8 @@ class Installer {
     private array $modules      = [];
     private float $percent      = 0.0;
     private int   $ctr          = 0;
-    private int   $admin_id     = 0;
-    private int   $user_id      = 0;
+    private       $admin_id     = 0;
+    private       $user_id      = 0;
     
     /**
      * Let's just save off the project
@@ -99,26 +99,20 @@ class Installer {
                 'step'          => 'Users',
                 'description'   => 'Register Administrator',
                 'error'         => 'Error while registering application administrator'
-            ]
-        ];
-            
-
-        /*
-       
+            ],
             [
-                'method'        => 'adminApps',
+                'method'        => 'adminApp',
                 'step'          => 'Creation',
                 'description'   => 'Create Admin App',
                 'error'         => 'Error while creating administration app'
-            ],            
-                    
+            ],
             [
                 'method'        => 'finish',
                 'step'          => 'Finalizing',
                 'description'   => 'Finish Installation',
                 'error'         => 'Error while finishing the installation'
-            ]
-        ];*/
+            ]            
+        ];
     }
     
     /**
