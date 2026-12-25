@@ -146,6 +146,11 @@ class MySQL extends ORM implements ORMEngine  {
         return $query;
     }
     
+    public function clone($newTable=false) {
+        //create table new table like whatever this is
+        //clone, then register entity columns and keys...
+    }
+    
     /**
      *
      */

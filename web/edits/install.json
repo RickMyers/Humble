@@ -189,7 +189,7 @@
         },        
         {
             "active":		true,
-            "id":		"enhanced_landing",
+            "id":		"enhanced",
             "name":             "landing",
             "longname":         "Landing",
             "value":            "",
@@ -200,7 +200,49 @@
             "force":		false,
             "classname":        "",
             "value":            ""
+        },        
+        {
+            "active":		true,
+            "id":		"roles",
+            "name":             "roles",
+            "longname":         "Roles and Relationships",
+            "value":            "Y",
+            "title":		"Install Roles and Relationships Tables",
+            "type":		"checkbox",
+            "style":            "",
+            "required":		false,
+            "force":		false,
+            "classname":        "",
+            "value":            ""
         },  
+        {
+            "active":		true,
+            "id":		"auth",
+            "name":             "auth",
+            "longname":         "Authorization Engine",
+            "value":            "Y",
+            "title":		"Install a basic Authorization Engine",
+            "type":		"checkbox",
+            "style":            "",
+            "required":		false,
+            "force":		false,
+            "classname":        "",
+            "value":            ""
+        },  
+        {
+            "active":		true,
+            "id":		"aws",
+            "name":             "aws",
+            "longname":         "AWS Secret Manager",
+            "value":            "Y",
+            "title":		"Use AWS Secrets Manager for Settings",
+            "type":		"checkbox",
+            "style":            "",
+            "required":		false,
+            "force":		false,
+            "classname":        "",
+            "value":            ""
+        },         
         {
             "active":		true,
             "id":		"app_name",

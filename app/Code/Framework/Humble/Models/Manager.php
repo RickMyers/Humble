@@ -116,9 +116,10 @@ class Manager extends Model
      * @param object $project
      * @return $this
      */
-    public function createLandingPage($project='') {
+    public function createLandingPage($vars=[]) {
+        $project   = $vars['project'];
         if ($parts = explode('/',$project->landing_page)) {
-            $util = Humble::model('admin/utility');
+            $util  = Humble::model('admin/utility');
             //TODO: Pass engine in...
             $util->setDescription($this->getDescription())->setActionDescription($this->getActionDescription())->setNamespace($parts[1])->setEngine('Smarty')->setName($parts[2])->setAction($parts[3])->createController(true,true);
         }

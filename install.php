@@ -261,14 +261,14 @@ switch ($method) {
             $settings = yaml_parse_file('Docker/docker-compose.yaml');
             $name     = explode(' ',(string)$project->name);
             $ns       = $project->namespace;
-            $info = [
-                'User' => [
+            $info     = [
+                'User'    => [
                     'First' => $name[0] ?? '',
                     'Last'  => $name[1] ?? '',
                     'Email' => $project->author ?? '',
                     'ID'    => strtolower((substr($name[0],0,1).$name[1]))
                 ],
-                'DB' => [
+                'DB'      => [
                     'Engine'    => 'MySQL',
                     'Host'      => $settings['services'][$ns.'_mysql']['container_name'] ?? '',
                     'User'      => $settings['services'][$ns.'_mysql']['environment']['MYSQL_USER'] ?? '',
@@ -405,7 +405,7 @@ switch ($method) {
                                     </select><br /><br />
                                     <table style="" cellspacing="2" cellpadding="2">
                                        <tr>
-                                            <td><input type="checkbox" name="enhanced_landing" id="enhanced_landing" value="Y" />
+                                            <td><input type="checkbox" name="enhanced" id="enhanced" value="Y" />
                                             </td>
                                             <td>
                                                 Use the enhanced landing page
@@ -415,7 +415,7 @@ switch ($method) {
                                             </td>                                            
                                         </tr>                                        
                                         <tr>
-                                            <td><input type="checkbox" name="authorization_engine" id="authorization_engine" value="Y" />
+                                            <td><input type="checkbox" name="auth" id="auth" value="Y" />
                                             </td>
                                             <td>
                                                 Include Basic Authorization Engine
@@ -426,7 +426,7 @@ switch ($method) {
                                         </tr>
                                         <tr>
                                             <td>
-                                                <input type="checkbox" name="roles_and_relationships" id="roles_and_relationships" value="Y" />
+                                                <input type="checkbox" name="roles" id="roles" value="Y" />
                                             </td>
                                             <td>
                                                 Include Roles And Relationships Features
@@ -448,7 +448,7 @@ switch ($method) {
                                         </tr>     
                                         <tr>
                                             <td>
-                                                <input type="checkbox" name="aws_secret_manager" id="aws_secret_manager" value="Y" />
+                                                <input type="checkbox" name="aws" id="aws" value="Y" />
                                             </td>
                                             <td>
                                                 Use AWS Secret Manager for Settings

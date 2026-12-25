@@ -13,6 +13,7 @@ interface ORMEngine {
     public function calculateStats($noLimitQuery,&$results);
     public function buildOrderByClause();
     public function addLimit($page);
+    public function clone($newTable);
     public function close();
 }
 

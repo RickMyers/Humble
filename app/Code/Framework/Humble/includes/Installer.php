@@ -15,15 +15,22 @@ namespace Code\Framework\Humble\includes;
  */
 class Installer {
     
-    private array $vars         = [];
-    private array $report       = [];
-    private       $updater      = null;
-    private       $installer    = null;
-    private array $modules      = [];
-    private float $percent      = 0.0;
-    private int   $ctr          = 0;
-    private       $admin_id     = 0;
-    private       $user_id      = 0;
+    private array  $vars         = [];
+    private array  $report       = [];
+    private        $updater      = null;
+    private        $installer    = null;
+    private array  $modules      = [];
+    private float  $percent      = 0.0;
+    private int    $ctr          = 0;
+    private        $admin_id     = 0;
+    private        $user_id      = 0;
+    private string $exit = <<<HTML
+     ?>
+            <script>
+              window.location.href = '/index.html?message=Installation complete, please log in
+            </script>
+     <?php
+HTML;
     
     /**
      * Let's just save off the project
@@ -87,7 +94,13 @@ class Installer {
                 'step'          => 'Tailoring',
                 'description'   => 'Customizing Application',
                 'error'         => 'Error while customizing application'
-            ] ,
+            ],
+            [
+                'method'        => 'createRolesAndRelationships',
+                'step'          => 'Users',
+                'description'   => 'Roles and Relationships',
+                'error'         => 'Error while creating roles and relationships'
+            ],            
             [
                 'method'        => 'registerUser',
                 'step'          => 'Users',
@@ -161,8 +174,11 @@ class Installer {
         $this->vars['redis']    = $redis  = strpos($cache,'6379');
         $this->vars['fname']    = $fname  = isset($_POST['firstname'])        ? $_POST['firstname']       : '';
         $this->vars['lname']    = $lname  = isset($_POST['lastname'])         ? $_POST['lastname']        : '';
+        $this->vars['uname']    = $fname  = isset($_POST['username'])         ? $_POST['username']        : substr($fname,0,1).$lname;         
         $this->vars['use']      = $use    = isset($_POST['templater'])        ? $_POST['templater']       : 'Smarty';
         $this->vars['app']      = $app    = isset($_POST['app_name'])         ? $_POST['app_name']        : 'app';
+        $this->vars['roles']    = $roles  = isset($_POST['roles'])            ? ($_POST['roles'] === 'Y') : false;
+        $this->vars['enhanced'] = $eland  = isset($_POST['enhanced'])         ? ($_POST['enhanced'] === 'Y') : false;
         $this->vars['srch']     = $srch   = array('&&USERID&&','&&PASSWORD&&','&&DATABASE&&','&&HOST&&','&&MONGO&&','&&CACHE&&','&&MONGOUSER&&','&&MONGOPWD&&');
         $this->vars['repl']     = $repl   = array($uid,$pwd,$db,$host,$mongo,$cache,$mongou,$mongop);        
         return file_put_contents("../../Settings/".$this->vars['project']->namespace."/Settings.php",str_replace($srch,$repl,file_get_contents('Code/Framework/Humble/lib/sample/install/Settings.php')));        
@@ -311,12 +327,12 @@ class Installer {
     public function registerUser() : bool {
         if ($this->vars['purpose'] === 'Contribute') {
             \Humble::entity('humble/users')->createUserEntities();              //Clone user tables from admin table
-            $this->updater->update('Code/Framework/Humble/etc/config.xml');              //Register new tables
-            $this->user_id = \Humble::entity('humble/users')->newUser($_POST['username'],MD5($this->vars['upwd']),$this->vars['fname'],$this->vars['lname'],$this->vars['email']);
+            $this->updater->update('Code/Framework/Humble/etc/config.xml');     //Register new tables
+            $this->user_id = \Humble::entity('humble/users')->newUser($this->vars['uname'],MD5($this->vars['upwd']),$this->vars['fname'],$this->vars['lname'],$this->vars['email']);
         } else {
-            $this->user_id = \Humble::entity('default/users')->newUser($_POST['username'],MD5($this->vars['upwd'],$this->vars['fname'],$this->vars['lname'],$this->vars['email']));        
+            $this->user_id = \Humble::entity('default/users')->newUser($this->vars['uname'],MD5($this->vars['upwd'],$this->vars['fname'],$this->vars['lname'],$this->vars['email']));        
         }
-        return $this->user_id;
+        return ($this->user_id != false);
     }
     
     /**
@@ -325,9 +341,37 @@ class Installer {
      * @return bool
      */
     public function registerAdministrator() : bool {
-        return $this->admin_id = \Humble::entity('admin/users')->newUser($this->vars['username'],MD5($this->vars['upwd']),$this->vars['fname'],$this->vars['lname'],$this->vars['email']);
+        $this->admin_id = \Humble::entity('admin/users')->newUser($this->vars['username'],MD5($this->vars['upwd']),$this->vars['fname'],$this->vars['lname'],$this->vars['email']);
+        return ($this->admin_id != false);
     }
     
+    /*
+     * Need to do something with this
+     */
+    public function createRolesAndRelationships() : bool {
+        $tbl = <<<TBL
+/*Table structure for table `humble_roles` */
+
+CREATE TABLE `humble_roles` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `role` char(32) DEFAULT NULL,
+  `modified` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `role` (`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+    
+CREATE TABLE `humble_user_roles` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) DEFAULT NULL,
+  `role_id` int(11) DEFAULT NULL,
+  `modified` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_id` (`user_id`,`role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+                
+TBL;
+        return true;
+    }
     /**
      * Returns true if both users have been created
      * 
@@ -361,7 +405,7 @@ class Installer {
         if ($this->vars['purpose'] !== 'Contribute') {
             $install_manager = \Humble::model('humble/manager');        
             $install_manager->tailorSystem($this->vars['project']);             //We are going to have to copy a model and a controller into the new module to handle logging in        
-            $install_manager->setAdminId($this->admin_id)->setDescription('Homepage Controller')->setActionDescription('The Home Page')->createLandingPage($this->vars['project']);            
+            $install_manager->setAdminId($this->admin_id)->setDescription('Homepage Controller')->setActionDescription('The Home Page')->createLandingPage($this->vars);            
         }
         return true;
     }
@@ -421,6 +465,7 @@ class Installer {
         $this->installer->disable();                                            //Disabling the installer to prevent accidental re-run        
         chdir('..');        
         @unlink('install_status.json');
+        print($this->exit);
         return file_put_contents('install.log',implode("\n",$this->report));
     }
     
